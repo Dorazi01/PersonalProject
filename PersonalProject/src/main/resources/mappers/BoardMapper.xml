@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+    
+    <!-- namespace : 이 XML과 연결할 Mapper 인터페이스의 경로 설정-->
+   	<mapper namespace="com.example.personalproject.mapper.BoardMapper">
+   	
+   	
+   	
+   	<select id="selectBoardById" parameterType="int" resultType="com.example.personalproject.dto.BoardDTO">
+    SELECT
+        b.BOARD_ID          AS boardId,
+        b.BOARD_TITLE       AS boardTitle,
+        b.BOARD_CONTENT     AS boardContent,
+        b.BOARD_HIT         AS boardHit,
+        TO_CHAR(b.BOARD_DATE, 'YYYY-MM-DD') AS boardDate,
+        m.MEMBER_NICKNAME   AS memberNickname,
+        (SELECT COUNT(*) FROM BOARD_RECS r
+         WHERE r.BOARD_ID = b.BOARD_ID AND r.RECS_TYPE = '추천')  AS boardRecs,
+        (SELECT COUNT(*) FROM BOARD_RECS r
+         WHERE r.BOARD_ID = b.BOARD_ID AND r.RECS_TYPE = '비추천') AS boardAntirecs
+    FROM BOARD b
+    JOIN MEMBER m ON m.MEMBER_ID = b.MEMBER_ID
+    WHERE b.BOARD_ID = #{boardId}
+	</select>
+	
+	
+	<select id="countRecentRecs" resultType="int">
+	    SELECT COUNT(*)
+	    FROM BOARD_RECS
+	    WHERE BOARD_ID = #{boardId}
+	      AND MEMBER_ID = #{memberId}
+	      AND RECS_DATE >= SYSDATE - 1
+	</select>
+	
+	<insert id="insertRecs">
+	    INSERT INTO BOARD_RECS (RECS_ID, BOARD_ID, MEMBER_ID, RECS_TYPE, RECS_DATE)
+	    VALUES (SEQ_BOARD_RECS.NEXTVAL, #{boardId}, #{memberId}, #{recsType}, SYSDATE)
+	</insert>
+	
+	<select id="lockBoard" resultType="int">
+	    SELECT BOARD_ID
+	    FROM BOARD
+	    WHERE BOARD_ID = #{boardId}
+	    FOR UPDATE
+	</select>
+   	
+   	
+   	<update id="updateHit">
+	   	UPDATE BOARD SET BOARD_HIT = BOARD_HIT + 1
+		WHERE BOARD_ID = #{boardId}
+   	</update>
+   	
+   	
+   	<insert id="insertBoard" parameterType="com.example.personalproject.dto.BoardDTO">
+    <selectKey keyProperty="boardId" resultType="int" order="BEFORE">
+        SELECT SEQ_BOARD.NEXTVAL FROM DUAL
+    </selectKey>
+    INSERT INTO BOARD (
+        BOARD_ID,
+        BOARD_TITLE,
+        BOARD_CONTENT,
+        MEMBER_ID,
+        CATEGORY_ID
+    ) VALUES (
+        #{boardId},
+        #{boardTitle},
+        #{boardContent},
+        #{memberId},
+        #{categoryId}
+    )
+	</insert>
+
+	<insert id="insertBoardImage" parameterType="com.example.personalproject.dto.BoardImageDTO">
+	    INSERT INTO BOARD_IMAGE (
+	        IMAGE_ID,
+	        BOARD_ID,
+	        IMAGE_PATH,
+	        IMAGE_ORDER
+	    ) VALUES (
+	        SEQ_BOARD_IMAGE.NEXTVAL,
+	        #{boardId},
+	        #{imagePath},
+	        #{imageOrder}
+	    )
+	</insert>
+	
+	
+	<select id="selectImagePaths" resultType="string">
+	    SELECT IMAGE_PATH
+	    FROM BOARD_IMAGE
+	    WHERE BOARD_ID = #{boardId}
+	    ORDER BY IMAGE_ORDER
+	</select>
+	
+	
+	
+		<!-- BoardMapper.xml: 목록 쿼리와 같은 SELECT에 WHERE만 추가 -->
+	<sql id="searchWhere">
+	    <where>
+	        <if test="keyword != null and keyword != ''">
+	            <choose>
+	                <when test="type == '작성자'">
+	                    m.MEMBER_NICKNAME LIKE '%' || #{keyword} || '%'
+	                </when>
+	                <otherwise>
+	                    (b.BOARD_TITLE LIKE '%' || #{keyword} || '%'
+	                     OR b.BOARD_CONTENT LIKE '%' || #{keyword} || '%')
+	                </otherwise>
+	            </choose>
+	        </if>
+	    </where>
+	</sql>
+	
+	<select id="searchBoard" parameterType="com.example.personalproject.dto.BoardSearchDTO"
+	        resultType="com.example.personalproject.dto.BoardDTO">
+	    SELECT
+	        b.BOARD_ID          AS boardId,
+	        b.BOARD_TITLE       AS boardTitle,
+	        b.BOARD_CONTENT     AS boardContent,
+	        b.BOARD_HIT         AS boardHit,
+	        TO_CHAR(b.BOARD_DATE, 'YYYY-MM-DD') AS boardDate,
+	        m.MEMBER_NICKNAME   AS memberNickname,
+	        (SELECT COUNT(*) FROM BOARD_RECS r
+	         WHERE r.BOARD_ID = b.BOARD_ID AND r.RECS_TYPE = '추천')  AS boardRecs,
+	        (SELECT COUNT(*) FROM BOARD_RECS r
+	         WHERE r.BOARD_ID = b.BOARD_ID AND r.RECS_TYPE = '비추천') AS boardAntirecs
+	    FROM BOARD b
+	    JOIN MEMBER m ON m.MEMBER_ID = b.MEMBER_ID
+	    <include refid="searchWhere"/>
+	    ORDER BY b.BOARD_ID DESC
+	    OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+	</select>
+	
+	<select id="countSearchBoard" parameterType="com.example.personalproject.dto.BoardSearchDTO"
+	        resultType="int">
+	    SELECT COUNT(*)
+	    FROM BOARD b
+	    JOIN MEMBER m ON m.MEMBER_ID = b.MEMBER_ID
+	    <include refid="searchWhere"/>
+	</select>
+		
+	
+	
+	
+	
+	
+	
+   	</mapper>

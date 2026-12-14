@@ -1,0 +1,88 @@
+import { useState, useEffect } from 'react'
+import './App.css'
+import { BrowserRouter, Link, Route, Routes } from 'react-router'
+import BoardList from './components/BoardList'
+import BoardDetail from './components/BoardDetail'
+import MemberJoin from './components/MemberJoin'
+import LoginModal from './components/LoginModal'
+import BoardWrite from './components/BoardWrite'
+
+
+// App.jsx
+function App() {
+  const [loginUser, setLoginUser] = useState(null)
+  const [authLoading, setAuthLoading] = useState(true)
+  const [isLoginOpen, setIsLoginOpen] = useState(false)
+
+  useEffect(() => {
+    fetch("/api/member/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setLoginUser(data))
+      .catch(() => setLoginUser(null))
+      .finally(() => setAuthLoading(false))
+  }, [])
+
+
+  const handleLogout = async () => {
+  try {
+    await fetch("/api/member/logout", { method: "POST" });
+  } finally {
+    setLoginUser(null);   // 서버 세션 삭제 후 화면 상태도 초기화
+  }
+};
+
+
+  return (
+    <BrowserRouter>
+      
+      <nav className="navbar">
+        <div className="navbar__inner">
+          <div className="navbar__logo">커뮤니티</div>
+          <ul className="navbar__menu">
+            <li><Link to="/">게시판</Link></li>
+          </ul>
+          <div className="navbar__auth">
+            { !loginUser &&<Link to="/join" className='btn btn-ghost'>회원가입</Link>}
+            {!loginUser && <button className="btn btn-ghost" onClick={() => setIsLoginOpen(true)}>로그인</button>}
+            
+            
+            <div>
+            {!loginUser ? (
+                <span className="navbar__menu">로그인이 필요합니다.</span>
+                
+                
+                
+            ) : (
+                <div>
+                  <span>{loginUser.memberNickname}님, 환영합니다.</span>
+                  <button className="btn btn-ghost" onClick={handleLogout}>로그아웃</button>
+                </div>
+            )}
+            
+        
+            </div>
+        </div>
+       
+        </div>
+        
+      </nav>
+
+      <Routes>
+        <Route path= "/" element={<BoardList loginUser={loginUser}onRequireLogin={() => setIsLoginOpen(true)}/> }
+    />
+        <Route path="/join" element={<MemberJoin />} />
+        <Route path="/board/:boardId" element={<BoardDetail onRequireLogin={() => setIsLoginOpen(true)} />} />
+        <Route path="/write" element={<BoardWrite/>} />
+      </Routes>
+
+      {isLoginOpen && (
+          <LoginModal
+              onClose={() => setIsLoginOpen(false)}
+              onLoginSuccess={(user) => setLoginUser(user)}
+          />
+      )}
+    </BrowserRouter>
+  )
+}
+
+export default App

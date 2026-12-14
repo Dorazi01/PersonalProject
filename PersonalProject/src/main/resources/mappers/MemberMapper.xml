@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+    
+    <!-- namespace : 이 XML과 연결할 Mapper 인터페이스의 경로 설정-->
+   	<mapper namespace="com.example.personalproject.mapper.MemberMapper">
+   		
+   		<insert id="insertMember">
+   		INSERT INTO MEMBER (MEMBER_ID , MEMBER_LOGINID, MEMBER_PWD, MEMBER_NICKNAME) VALUES
+   		(SEQ_MEMBER.NEXTVAL,#{memberLoginId},#{memberPwd},#{memberNickname})
+   		</insert>
+   		
+   		<select id="selectLoginMember" resultType="com.example.personalproject.dto.MemberDTO">
+	   			SELECT MEMBER_ID, MEMBER_LOGINID, MEMBER_NICKNAME
+	   			FROM MEMBER
+	   			WHERE MEMBER_LOGINID = #{memberLoginId} AND MEMBER_PWD = #{memberPwd}
+	   	</select>
+	   	
+	   	
+   	
+   	</mapper>

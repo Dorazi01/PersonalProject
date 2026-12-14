@@ -1,0 +1,60 @@
+/* src/css/BoardWrite.css */
+
+.write-form {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.write-select {
+    width: 100%;
+    max-width: 280px;
+}
+
+.write-textarea {
+    width: 100%;
+    min-height: 320px;
+    padding: 12px;
+    border: 1px solid #d0d5dd;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+    font-family: inherit;
+    resize: vertical;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.write-textarea:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+.write-counter {
+    margin: 6px 0 0;
+    text-align: right;
+    font-size: 12px;
+    color: #667085;
+}
+
+.write-file {
+    font-size: 14px;
+}
+
+.write-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #eaecf0;
+}
+
+@media (max-width: 480px) {
+    .write-select {
+        max-width: none;
+    }
+    .write-actions .btn {
+        flex: 1;
+    }
+}
