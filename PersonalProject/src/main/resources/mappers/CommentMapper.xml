@@ -3,7 +3,8 @@
     "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.personalproject.mapper.CommentMapper">
 
-    <select id="selectCommentsByBoard" resultType="com.example.personalproject.dto.CommentDTO">
+    <select id="selectCommentsByBoard" 
+    resultType="com.example.personalproject.dto.CommentDTO">
         SELECT
             c.COMMENT_ID                          AS commentId,
             c.BOARD_ID                            AS boardId,
@@ -20,8 +21,10 @@
         WHERE c.BOARD_ID = #{boardId}
         ORDER BY COALESCE(c.PARENT_ID, c.COMMENT_ID), c.COMMENT_ID
     </select>
+    <!-- "삭제된 댓글입니다"처리는 모든 댓글 조회시 가져오게 설정함 -->
 
-    <select id="selectCommentById" resultType="com.example.personalproject.dto.CommentDTO">
+    <select id="selectCommentById" 
+    resultType="com.example.personalproject.dto.CommentDTO">
         SELECT
             COMMENT_ID       AS commentId,
             BOARD_ID         AS boardId,
@@ -32,8 +35,12 @@
         FROM BOARD_COMMENT
         WHERE COMMENT_ID = #{commentId}
     </select>
-
-    <insert id="insertComment" parameterType="com.example.personalproject.dto.CommentDTO">
+	  <!-- 내용 자체는 현재 댓글 Id를 가진 데이터의 댓글 정보를 가져오는것 -->
+	  
+	  
+    <insert id="insertComment" 
+    parameterType="com.example.personalproject.dto.CommentDTO">
+    
         <selectKey keyProperty="commentId" resultType="int" order="BEFORE">
             SELECT SEQ_BOARD_COMMENT.NEXTVAL FROM DUAL
         </selectKey>
@@ -43,11 +50,12 @@
             #{commentId}, #{boardId}, #{memberId}, #{parentId}, #{commentContent}
         )
     </insert>
+    <!-- 다음 화면에 바로 추가된 댓글이 나오게 하기 위해서  -->
 
     <update id="deleteComment">
         UPDATE BOARD_COMMENT
         SET IS_DELETED = 'Y'
         WHERE COMMENT_ID = #{commentId}
     </update>
-
+		<!-- 댓글 내용을 삭제하는것보단, 지워졌다고 명시하는것이 나음  -->
 </mapper>

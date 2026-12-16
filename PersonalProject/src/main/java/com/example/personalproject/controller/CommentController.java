@@ -29,26 +29,36 @@ public class CommentController {
     // 목록 조회: 비로그인도 가능
     @GetMapping("/{boardId}/comments")
     public ResponseEntity<List<CommentDTO>> list(@PathVariable("boardId") int boardId) {
+    	//게시글 상세 클릭시 자동으로 불러올 GET요청
+    	
         return ResponseEntity.ok(commentService.getComments(boardId));
+        //getComments메서드는 현재 게시글Id를 인수로 받아 이 게시글에 존재하는 모든 댓글을 리스트로 가져옴.
     }
 
+    
     // 등록: 로그인 필수, parentId가 있으면 답글
     @PostMapping("/{boardId}/comments")
     public ResponseEntity<?> write(@PathVariable("boardId") int boardId,
                                    @RequestBody CommentDTO body,
-                                   HttpSession session) {
+                                   HttpSession session) {  // 댓글 작성할때 프론트에서 받아올 데이터는 boardId와, 댓글 내용, 부모 ID를 CommentDTO에
+    	
         MemberDTO loginUser = (MemberDTO) session.getAttribute("loginUser");
+        //현재 로그인 유저 확인 (백엔드에서도 확인해야함)
         if (loginUser == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
         }
+        
+        
         if (body.getCommentContent() == null || body.getCommentContent().isBlank()) {
+        	// 내용이 없는 상태로 왔을 경우
             return ResponseEntity.badRequest().body("내용을 입력해 주세요.");
         }
-
+        
+        //현재 URL의 값중 boardId를 가져왔음, 등록할 댓글의 DTO엔 적용되어있지 않으므로 여기서 적용
         body.setBoardId(boardId);
-        body.setMemberId(loginUser.getMemberId());   // 작성자는 세션에서
+        body.setMemberId(loginUser.getMemberId());   // 작성자는 세션 데이터로 적용
         try {
-            commentService.writeComment(body);
+            commentService.writeComment(body); //댓글 작성 처리
             return ResponseEntity.ok("success");
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
@@ -59,11 +69,14 @@ public class CommentController {
     @DeleteMapping("/comments/{commentId}")
     public ResponseEntity<?> delete(@PathVariable("commentId") int commentId,
                                     HttpSession session) {
+    	//똑같이 백엔드에서도 로그인 확인
         MemberDTO loginUser = (MemberDTO) session.getAttribute("loginUser");
         if (loginUser == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
         }
-        try {
+        
+        
+        try { //삭제 처리 시도
             commentService.deleteComment(commentId, loginUser.getMemberId());
             return ResponseEntity.ok("success");
         } catch (SecurityException e) {

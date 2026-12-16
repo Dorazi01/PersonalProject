@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import "../css/BoardDetail.css";
 
+
 function BoardDetail({ loginUser, onRequireLogin }) {
+
     const { boardId } = useParams();
     const navigate = useNavigate();
 
@@ -196,17 +198,24 @@ function BoardDetail({ loginUser, onRequireLogin }) {
                             </div>
                         </div>
 
+
+                        {/* 예시로 작성해뒀던 댓글을 실제 데이터로 매핑했음 */}
                         <ul className="comment-list">
-                            {topComments.map((c) => (
-                                <li key={c.commentId}>
+                            {/* topComents = 답글이 아닌 댓글들(filter로 구분해놨었음) */}
+                            {topComments.map((c) => ( 
+                            //인자값만큼 반복해 출력함 / 내부 객체를 c로서 부름
+
+                                <li key={c.commentId}> 
                                     <div className={`comment-item${c.isDeleted === "Y" ? " comment-item--deleted" : ""}`}>
                                         <div className="comment-item__avatar">
                                             {c.isDeleted === "Y" ? "?" : c.memberNickname?.charAt(0)}
+                                            {/* 삭제되었을 경우 프로필 닉네임첫자 대신 ?로 작성됨 */}
                                         </div>
                                         <div className="comment-item__body">
                                             <div className="comment-item__meta">
                                                 <span className="comment-item__author">
                                                     {c.isDeleted === "Y" ? "삭제된 댓글" : c.memberNickname}
+                                                    
                                                 </span>
                                                 <span>{c.commentDate}</span>
                                                 {c.isDeleted === "N" && loginUser && (
@@ -221,6 +230,7 @@ function BoardDetail({ loginUser, onRequireLogin }) {
                                                     </button>
                                                 )}
                                                 {c.isDeleted === "N" && loginUser && c.memberId === loginUser.memberId && (
+                                                // 삭제되지 않았으며 / 작성자와 현재 로그인한 유저가 같을때만
                                                     <button
                                                         className="comment-item__reply-btn"
                                                         onClick={() => handleDeleteComment(c.commentId)}
@@ -230,9 +240,11 @@ function BoardDetail({ loginUser, onRequireLogin }) {
                                                 )}
                                             </div>
                                             <p className="comment-item__text">{c.commentContent}</p>
+                                            {/* 댓글 본문 */}
                                         </div>
                                     </div>
 
+                                    {/* 답글 작성 시도할때 부분 렌더링 */}
                                     {replyTo === c.commentId && (
                                         <div className="comment-form" style={{ marginLeft: 48 }}>
                                             <textarea
@@ -240,20 +252,31 @@ function BoardDetail({ loginUser, onRequireLogin }) {
                                                 placeholder="답글을 입력하세요."
                                                 value={replyText}
                                                 onChange={(e) => setReplyText(e.target.value)}
+                                                //값이 바뀔때마다 저장해둠
                                             />
                                             <div className="comment-form__footer">
                                                 <button className="btn" onClick={() => setReplyTo(null)}>취소</button>
+                                                {/* 취소할 경우 작성한것 null로 변경 */}
+                                                
                                                 <button className="btn btn-primary" onClick={handleReplySubmit}>
+                                                    {/* 부모가 존재하는 답글이기 때문에 handelReplySubmit 호출 */}
                                                     답글 등록
                                                 </button>
                                             </div>
                                         </div>
                                     )}
+                                    
 
+                                    {/* topComments 내부에 돌아가는 댓글임 */}
+                                    {/* for i / j 형식으로 돌아가지만, 각자 내부에 가지고있는 멤버 답글이 다르므로 한 댓글의
+                                        답글을 다 표시하기 전까진 다음 댓글로 이동하지 않을것.
+                                    */}
                                     {repliesOf(c.commentId).map((r) => (
+                                    //삭제 답글 처리는 댓글과 동일함
                                         <div
                                             key={r.commentId}
                                             className={`comment-item comment-item--reply${r.isDeleted === "Y" ? " comment-item--deleted" : ""}`}
+                                            
                                         >
                                             <div className="comment-item__avatar">
                                                 {r.isDeleted === "Y" ? "?" : r.memberNickname?.charAt(0)}
@@ -277,9 +300,14 @@ function BoardDetail({ loginUser, onRequireLogin }) {
                                             </div>
                                         </div>
                                     ))}
+
+
+                                    
                                 </li>
                             ))}
+                            {/* 답글 폼 끝나는 구간 */}
                         </ul>
+                        {/* 댓글 폼 끝나는 구간 */}
                     </section>
                 </div>
             </main>
