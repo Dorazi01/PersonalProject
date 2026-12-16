@@ -71,7 +71,7 @@ function App() {
         <Route path= "/" element={<BoardList loginUser={loginUser}onRequireLogin={() => setIsLoginOpen(true)}/> }
     />
         <Route path="/join" element={<MemberJoin />} />
-        <Route path="/board/:boardId" element={<BoardDetail onRequireLogin={() => setIsLoginOpen(true)} />} />
+        <Route path="/board/:boardId" element={<BoardDetail loginUser={loginUser} onRequireLogin={() => setIsLoginOpen(true)} />} />
         <Route path="/write" element={<BoardWrite/>} />
       </Routes>
 

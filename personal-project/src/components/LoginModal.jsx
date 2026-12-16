@@ -1,11 +1,9 @@
 import { useState } from "react";
 import "../css/LoginModal.css";
-import { useNavigate } from "react-router";
 
 //로그인 이해 시작
 
 function LoginModal({ onClose, onLoginSuccess }) {
-    const navigate = useNavigate();
 
 
 
@@ -47,7 +45,6 @@ function LoginModal({ onClose, onLoginSuccess }) {
             const user = await res.json();
             onLoginSuccess(user);
             onClose();
-            navigate("/");
         } catch (err) {
             console.error(err);
             setErrorMsg("서버와 통신할 수 없습니다. 잠시 후 다시 시도해 주세요.");

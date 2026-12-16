@@ -1,19 +1,22 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import "../css/BoardDetail.css";
 
-function BoardDetail({ onRequireLogin }) {
+function BoardDetail({ loginUser, onRequireLogin }) {
     const { boardId } = useParams();
     const navigate = useNavigate();
+
     const [board, setBoard] = useState(null);
     const [notFound, setNotFound] = useState(false);
     const [showLoginToast, setShowLoginToast] = useState(false);
-    
 
-    useEffect(() => {
-        setBoard(null);
-        setNotFound(false);
+    const [comments, setComments] = useState([]);
+    const [commentText, setCommentText] = useState("");
+    const [replyTo, setReplyTo] = useState(null);     // 답글 대상 최상위 댓글 번호
+    const [replyText, setReplyText] = useState("");
+    const [commentError, setCommentError] = useState("");
 
+    const loadBoard = () => {
         fetch(`/api/board/${boardId}`)
             .then((res) => {
                 if (!res.ok) {
@@ -26,65 +29,113 @@ function BoardDetail({ onRequireLogin }) {
                 if (data) setBoard(data);
             })
             .catch(console.error);
-    }, [boardId]);
+    };
 
-
-    const handleVote = async (recsType) => {
-        try {
-            const res = await fetch(`/api/board/${boardId}/recs`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ recsType }),
-            });
-
-            if (res.status === 401) {
-                setShowLoginToast(true);
-                return;
-            }
-            if (res.status === 409) {
-                alert(await res.text());
-                return;
-            }
-            if (!res.ok) {
-                alert("추천 처리에 실패했습니다.");
-                return;
-            }
-
-            const updated = await fetch(`/api/board/${boardId}`).then((r) => r.json());
-            setBoard(updated);
-        } catch (err) {
-            console.error(err);
-        }
+    const loadComments = () => {
+        fetch(`/api/board/${boardId}/comments`)
+            .then((res) => res.json())
+            .then(setComments)
+            .catch(console.error);
     };
 
     useEffect(() => {
-    if (!showLoginToast) return;
-    const timer = setTimeout(() => setShowLoginToast(false), 3000);
-    return () => clearTimeout(timer);
-}, [showLoginToast]);
+        setBoard(null);
+        setNotFound(false);
+        loadBoard();
+        loadComments();
+    }, [boardId]);
+
+    useEffect(() => {
+        if (!showLoginToast) return;
+        const timer = setTimeout(() => setShowLoginToast(false), 3000);
+        return () => clearTimeout(timer);
+    }, [showLoginToast]);
+
+    // 추천 / 비추천
+    const handleVote = async (recsType) => {
+        const res = await fetch(`/api/board/${boardId}/recs`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ recsType }),
+        });
+        if (res.status === 401) return setShowLoginToast(true);
+        if (res.status === 409) return alert(await res.text());
+        if (!res.ok) return alert("추천 처리에 실패했습니다.");
+        loadBoard();
+    };
+
+    // 댓글 / 답글 등록 공통 처리
+    const postComment = async (content, parentId) => {
+        if (!loginUser) {
+            setShowLoginToast(true);
+            return false;
+        }
+        if (!content.trim()) {
+            setCommentError("내용을 입력해 주세요.");
+            return false;
+        }
+        const res = await fetch(`/api/board/${boardId}/comments`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ commentContent: content, parentId }),
+        });
+        if (res.status === 401) {
+            setShowLoginToast(true);
+            return false;
+        }
+        if (!res.ok) {
+            setCommentError(await res.text());
+            return false;
+        }
+        setCommentError("");
+        loadComments();
+        return true;
+    };
+
+    const handleCommentSubmit = async () => {
+        if (await postComment(commentText, null)) setCommentText("");
+    };
+
+    const handleReplySubmit = async () => {
+        if (await postComment(replyText, replyTo)) {
+            setReplyText("");
+            setReplyTo(null);
+        }
+    };
+
+    const handleDeleteComment = async (commentId) => {
+        if (!window.confirm("댓글을 삭제하시겠습니까?")) return;
+        const res = await fetch(`/api/board/comments/${commentId}`, { method: "DELETE" });
+        if (res.status === 401) return setShowLoginToast(true);
+        if (!res.ok) return alert(await res.text());
+        loadComments();
+    };
 
     if (notFound) return <p>존재하지 않는 게시글입니다.</p>;
     if (!board) return <p>불러오는 중...</p>;
 
+    // 최상위 댓글과 답글 분리
+    const topComments = comments.filter((c) => c.parentId == null);
+    const repliesOf = (id) => comments.filter((c) => c.parentId === id);
+
     return (
         <div>
-            {showLoginToast && <div className="toast">로그인이 필요합니다.</div>}
-
-            <main className="board-container">
-                {showLoginToast && (
+            {showLoginToast && (
                 <div className="toast" role="status">
                     <span>로그인이 필요합니다.</span>
                     <button
                         className="toast__action"
                         onClick={() => {
                             setShowLoginToast(false);
-                            onRequireLogin();   // App의 setIsLoginOpen(true)
+                            onRequireLogin();
                         }}
                     >
                         로그인
                     </button>
                 </div>
-)}
+            )}
+
+            <main className="board-container">
                 <div className="board-card">
                     <div className="post-header">
                         <h1 className="post-header__title">{board.boardTitle}</h1>
@@ -99,18 +150,13 @@ function BoardDetail({ onRequireLogin }) {
 
                     <div className="post-body">{board.boardContent}</div>
 
-                        {board.imagePaths && board.imagePaths.length > 0 && (
-                            <div className="post-images">
-                                {board.imagePaths.map((path, idx) => (
-                                    <img
-                                        key={idx}
-                                        src={path}
-                                        alt={`첨부 이미지 ${idx + 1}`}
-                                        className="post-image"
-                                    />
-                                ))}
-                            </div>
-)}
+                    {board.imagePaths && board.imagePaths.length > 0 && (
+                        <div className="post-images">
+                            {board.imagePaths.map((path, idx) => (
+                                <img key={idx} src={path} alt={`첨부 이미지 ${idx + 1}`} className="post-image" />
+                            ))}
+                        </div>
+                    )}
 
                     <div className="vote-box">
                         <button className="vote-btn vote-btn--like" onClick={() => handleVote("추천")}>
@@ -130,29 +176,109 @@ function BoardDetail({ onRequireLogin }) {
                     </div>
 
                     <section className="comment-section">
-                        <h2 className="comment-section__title">댓글 <span>5</span></h2>
+                        <h2 className="comment-section__title">댓글 <span>{comments.length}</span></h2>
 
                         <div className="comment-form">
-                            <textarea className="comment-form__textarea" placeholder="로그인 후 댓글을 작성할 수 있습니다." disabled></textarea>
+                            <textarea
+                                className="comment-form__textarea"
+                                placeholder={loginUser ? "댓글을 입력하세요." : "로그인 후 댓글을 작성할 수 있습니다."}
+                                disabled={!loginUser}
+                                value={commentText}
+                                onChange={(e) => setCommentText(e.target.value)}
+                            />
                             <div className="comment-form__footer">
-                                <span className="comment-form__hint">로그인하면 댓글을 남길 수 있어요</span>
-                                <button className="btn btn-primary">댓글 등록</button>
+                                <span className="comment-form__hint">
+                                    {commentError || (loginUser ? "" : "로그인하면 댓글을 남길 수 있어요")}
+                                </span>
+                                <button className="btn btn-primary" onClick={handleCommentSubmit}>
+                                    댓글 등록
+                                </button>
                             </div>
                         </div>
 
-                        {/* 댓글 API 연결 전까지 샘플 유지 */}
                         <ul className="comment-list">
-                            <li className="comment-item">
-                                <div className="comment-item__avatar">백</div>
-                                <div className="comment-item__body">
-                                    <div className="comment-item__meta">
-                                        <span className="comment-item__author">백엔드마스터</span>
-                                        <span>2026.12.02 14:20</span>
-                                        <button className="comment-item__reply-btn">답글</button>
+                            {topComments.map((c) => (
+                                <li key={c.commentId}>
+                                    <div className={`comment-item${c.isDeleted === "Y" ? " comment-item--deleted" : ""}`}>
+                                        <div className="comment-item__avatar">
+                                            {c.isDeleted === "Y" ? "?" : c.memberNickname?.charAt(0)}
+                                        </div>
+                                        <div className="comment-item__body">
+                                            <div className="comment-item__meta">
+                                                <span className="comment-item__author">
+                                                    {c.isDeleted === "Y" ? "삭제된 댓글" : c.memberNickname}
+                                                </span>
+                                                <span>{c.commentDate}</span>
+                                                {c.isDeleted === "N" && loginUser && (
+                                                    <button
+                                                        className="comment-item__reply-btn"
+                                                        onClick={() => {
+                                                            setReplyTo(replyTo === c.commentId ? null : c.commentId);
+                                                            setReplyText("");
+                                                        }}
+                                                    >
+                                                        답글
+                                                    </button>
+                                                )}
+                                                {c.isDeleted === "N" && loginUser && c.memberId === loginUser.memberId && (
+                                                    <button
+                                                        className="comment-item__reply-btn"
+                                                        onClick={() => handleDeleteComment(c.commentId)}
+                                                    >
+                                                        삭제
+                                                    </button>
+                                                )}
+                                            </div>
+                                            <p className="comment-item__text">{c.commentContent}</p>
+                                        </div>
                                     </div>
-                                    <p className="comment-item__text">Context는 간단한 상태에는 충분하고, 상태가 많아지면 Zustand가 훨씬 편해요.</p>
-                                </div>
-                            </li>
+
+                                    {replyTo === c.commentId && (
+                                        <div className="comment-form" style={{ marginLeft: 48 }}>
+                                            <textarea
+                                                className="comment-form__textarea"
+                                                placeholder="답글을 입력하세요."
+                                                value={replyText}
+                                                onChange={(e) => setReplyText(e.target.value)}
+                                            />
+                                            <div className="comment-form__footer">
+                                                <button className="btn" onClick={() => setReplyTo(null)}>취소</button>
+                                                <button className="btn btn-primary" onClick={handleReplySubmit}>
+                                                    답글 등록
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {repliesOf(c.commentId).map((r) => (
+                                        <div
+                                            key={r.commentId}
+                                            className={`comment-item comment-item--reply${r.isDeleted === "Y" ? " comment-item--deleted" : ""}`}
+                                        >
+                                            <div className="comment-item__avatar">
+                                                {r.isDeleted === "Y" ? "?" : r.memberNickname?.charAt(0)}
+                                            </div>
+                                            <div className="comment-item__body">
+                                                <div className="comment-item__meta">
+                                                    <span className="comment-item__author">
+                                                        {r.isDeleted === "Y" ? "삭제된 댓글" : r.memberNickname}
+                                                    </span>
+                                                    <span>{r.commentDate}</span>
+                                                    {r.isDeleted === "N" && loginUser && r.memberId === loginUser.memberId && (
+                                                        <button
+                                                            className="comment-item__reply-btn"
+                                                            onClick={() => handleDeleteComment(r.commentId)}
+                                                        >
+                                                            삭제
+                                                        </button>
+                                                    )}
+                                                </div>
+                                                <p className="comment-item__text">{r.commentContent}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </li>
+                            ))}
                         </ul>
                     </section>
                 </div>
