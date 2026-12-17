@@ -16,6 +16,8 @@
         b.BOARD_CONTENT     AS boardContent,
         b.BOARD_HIT         AS boardHit,
         TO_CHAR(b.BOARD_DATE, 'YYYY-MM-DD') AS boardDate,
+        b.MEMBER_ID AS memberId, 
+        b.IS_DELETED AS isDeleted,
         m.MEMBER_NICKNAME   AS memberNickname,
         (SELECT COUNT(*) FROM BOARD_RECS r
          WHERE r.BOARD_ID = b.BOARD_ID AND r.RECS_TYPE = '추천')  AS boardRecs,
@@ -100,6 +102,8 @@
 		<!-- BoardMapper.xml: 목록 쿼리와 같은 SELECT에 WHERE만 추가 -->
 	<sql id="searchWhere">
 	    <where>
+	    	b.IS_DELETED = 'N' <!-- 추가 : 게시글이 삭제되었는지 여부 확인용 -->
+	    
 	        <if test="keyword != null and keyword != ''">
 	            <choose>
 	                <when test="type == '작성자'">
@@ -143,7 +147,11 @@
 	</select>
 		
 	
-	
+	<update id="deleteBoard">
+	    UPDATE BOARD
+	    SET IS_DELETED = 'Y'
+	    WHERE BOARD_ID = #{boardId}
+	</update>
 	
 	
 	

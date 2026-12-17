@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -121,7 +122,26 @@ public class BoardController {
 		    return ResponseEntity.ok(boardService.searchBoardPage(search));
 		}
 	
-	
-	
+		//게시글 삭제를 위한 매핑
+		@DeleteMapping("/{boardId}")
+		public ResponseEntity<?> deleteBoard(@PathVariable("boardId") int boardId, HttpSession session) {
+			//가져오는 매개변수 : 게시글 번호, 세션에 저장되어있는 로그인한 멤버 정보
+			
+			//로그인 유저 정보가 같은지 확인
+		    MemberDTO loginUser = (MemberDTO) session.getAttribute("loginUser");
+		    if (loginUser == null) {
+		        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+		    }
+		    
+		    //게시글 작성 시도
+		    try {
+		        boardService.deleteBoard(boardId, loginUser.getMemberId());
+		        return ResponseEntity.ok("success");
+		    } catch (SecurityException e) {
+		        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+		    } catch (IllegalArgumentException e) {
+		        return ResponseEntity.badRequest().body(e.getMessage());
+		    }
+		}
 
 }

@@ -12,6 +12,7 @@ public class BoardDTO {
 	String boardDate;
 	int memberId;
 	int categoryId;
+	String isDeleted; //현재 게시글이 삭제되었는지
 	//조인용 키 속성
 	
 	String memberNickname;

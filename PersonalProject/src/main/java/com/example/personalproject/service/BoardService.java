@@ -23,33 +23,55 @@ public class BoardService {
 	private FileStorageService fileStorageService;
 	
 	
-	
+	// 게시글 상세보기 (매개변수로 게시글 번호)
 	public BoardDTO getBoard(int boardId) {
+		//상세보기 하려는 게시글이 없을때
 	    BoardDTO board = boardMapper.selectBoardById(boardId);
 	    if (board == null) {
 	        return null;
 	    }
+	    
+	    // 추가 : 게시글 삭제 기능
+	    if ("Y".equals(board.getIsDeleted())) {
+	        // 내용과 작성자 정보를 가리고 안내만 남김
+	        board.setBoardTitle("삭제된 게시글입니다.");
+	        board.setBoardContent("");
+	        board.setMemberNickname("");
+	        board.setImagePaths(null);
+	        return board;
+	    }
+
+	    //게시글에 존재하는 이미지 경로를 제공, imagePaths는 List<String>임.
 	    board.setImagePaths(boardMapper.selectImagePaths(boardId));
 	    return board;
 	}
 	
+	//트랜잭션 처리 : 처리하는도중엔 접근 불가능 + 처리하는 도중 오류 발생시 원복시킴
 	@Transactional
 	public void vote(int boardId, int memberId, String recsType) {
+		//추천하려는 게시글 번호, 추천하는 회원번호, 추천/비추천 여부를 받음
+		
 	    // 동시 요청 직렬화: 게시글 행 잠금
+		// 이유 : 연속으로 두번 눌렀을 때 동시 처리를 배제하기 위함
 	    boardMapper.lockBoard(boardId);
 
+	    //recent = 24시간 내에 이 사람이 이 게시글에 추천을 눌렀는지 확인
 	    int recent = boardMapper.countRecentRecs(boardId, memberId);
 	    if (recent > 0) {
 	        throw new IllegalStateException("24시간 이내에 이미 추천/비추천한 게시글입니다.");
-	    }
-
+	    } //있으면 오류 발생하고 끝
+	    
+	    //없으면 추천기능 실행
 	    boardMapper.insertRecs(boardId, memberId, recsType);
 	}
 	
+	//GET호출로 조회수 증가
 	public void updateView(int boardId) {
 		boardMapper.updateHit(boardId);
 	}
 	
+	
+	//트랙잭션 처리
 	@Transactional(rollbackFor = Exception.class)
 	public void writeBoard(BoardDTO board, List<MultipartFile> images) throws IOException {
 	    boardMapper.insertBoard(board);   // selectKey로 board.boardId 채워짐
@@ -80,6 +102,28 @@ public class BoardService {
 	    result.setSize(search.getSize());
 	    result.setTotalPages((int) Math.ceil((double) result.getTotalCount() / search.getSize()));
 	    return result;
+	}
+	
+	//삭제 기능 추가
+	//트랙잭션 선언
+	@Transactional
+	public void deleteBoard(int boardId, int memberId) {
+		//게시글이 존재하는지부터 찾음
+	    BoardDTO target = boardMapper.selectBoardById(boardId);
+	    if (target == null) {
+	        throw new IllegalArgumentException("존재하지 않는 게시글입니다.");
+	    }
+	    //이미 삭제된 게시글의 경우
+	    if ("Y".equals(target.getIsDeleted())) {
+	        throw new IllegalArgumentException("이미 삭제된 게시글입니다.");
+	    }
+	    //삭제하려는 사람이 작성자가 아닐경우
+	    if (target.getMemberId() != memberId) {
+	        throw new SecurityException("삭제 권한이 없습니다.");
+	    }
+	    
+	    //삭제 기능 실행
+	    boardMapper.deleteBoard(boardId);
 	}
 	
 }

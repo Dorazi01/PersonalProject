@@ -53,6 +53,16 @@ function BoardDetail({ loginUser, onRequireLogin }) {
         return () => clearTimeout(timer);
     }, [showLoginToast]);
 
+    // 게시글 삭제 (소프트 삭제)
+    const handleDeleteBoard = async () => {
+        if (!window.confirm("게시글을 삭제하시겠습니까?")) return;
+        const res = await fetch(`/api/board/${boardId}`, { method: "DELETE" });
+        if (res.status === 401) return setShowLoginToast(true);
+        if (!res.ok) return alert(await res.text());
+        alert("게시글이 삭제되었습니다.");
+        navigate("/");
+    };
+
     // 추천 / 비추천
     const handleVote = async (recsType) => {
         const res = await fetch(`/api/board/${boardId}/recs`, {
@@ -120,6 +130,10 @@ function BoardDetail({ loginUser, onRequireLogin }) {
     const topComments = comments.filter((c) => c.parentId == null);
     const repliesOf = (id) => comments.filter((c) => c.parentId === id);
 
+    // 본인 글이고 삭제되지 않은 글일 때만 삭제 버튼 노출
+    const canDeleteBoard =
+        loginUser && board.isDeleted === "N" && board.memberId === loginUser.memberId;
+
     return (
         <div>
             {showLoginToast && (
@@ -174,6 +188,9 @@ function BoardDetail({ loginUser, onRequireLogin }) {
                     <div className="post-actions">
                         <div className="post-actions__group">
                             <button className="btn" onClick={() => navigate("/")}>목록으로</button>
+                            {canDeleteBoard && (
+                                <button className="btn" onClick={handleDeleteBoard}>글 삭제</button>
+                            )}
                         </div>
                     </div>
 
