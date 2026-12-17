@@ -13,7 +13,7 @@
    		</insert>
    		
    		<select id="selectLoginMember" resultType="com.example.personalproject.dto.MemberDTO">
-	   			SELECT MEMBER_ID, MEMBER_LOGINID, MEMBER_NICKNAME
+	   			SELECT MEMBER_ID, MEMBER_LOGINID, MEMBER_NICKNAME ,MEMBER_ROLE AS memberRole
 	   			FROM MEMBER
 	   			WHERE MEMBER_LOGINID = #{memberLoginId} AND MEMBER_PWD = #{memberPwd}
 	   	</select>

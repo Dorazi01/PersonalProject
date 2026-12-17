@@ -12,6 +12,7 @@ import com.example.personalproject.dto.BoardDTO;
 import com.example.personalproject.dto.BoardImageDTO;
 import com.example.personalproject.dto.BoardPageDTO;
 import com.example.personalproject.dto.BoardSearchDTO;
+import com.example.personalproject.dto.MemberDTO;
 import com.example.personalproject.mapper.BoardMapper;
 
 @Service
@@ -24,15 +25,18 @@ public class BoardService {
 	
 	
 	// 게시글 상세보기 (매개변수로 게시글 번호)
-	public BoardDTO getBoard(int boardId) {
+	public BoardDTO getBoard(int boardId, MemberDTO requester) {
+    //게시글 
 		//상세보기 하려는 게시글이 없을때
 	    BoardDTO board = boardMapper.selectBoardById(boardId);
 	    if (board == null) {
 	        return null;
 	    }
 	    
+	    boolean isAdmin = requester != null && "ADMIN".equals(requester.getMemberRole());
+	    
 	    // 추가 : 게시글 삭제 기능
-	    if ("Y".equals(board.getIsDeleted())) {
+	    if ("Y".equals(board.getIsDeleted()) && !isAdmin) {
 	        // 내용과 작성자 정보를 가리고 안내만 남김
 	        board.setBoardTitle("삭제된 게시글입니다.");
 	        board.setBoardContent("");

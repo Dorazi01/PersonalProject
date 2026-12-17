@@ -37,15 +37,17 @@ public class BoardController {
 	
 	
 	@GetMapping("/{boardId}")
-	public ResponseEntity<?> boardDetail(@PathVariable("boardId") int boardId) {
-		boardService.updateView(boardId);
-	    BoardDTO board = boardService.getBoard(boardId);
+	public ResponseEntity<?> boardDetail(@PathVariable("boardId") int boardId, HttpSession session) {
+		
+	    MemberDTO loginUser = (MemberDTO) session.getAttribute("loginUser");
+	    BoardDTO board = boardService.getBoard(boardId, loginUser);
 	    
 	    
 	    
 	    if (board == null) {
 	        return ResponseEntity.notFound().build();
 	    }
+	    boardService.updateView(boardId);
 	    return ResponseEntity.ok(board);
 	}
 	

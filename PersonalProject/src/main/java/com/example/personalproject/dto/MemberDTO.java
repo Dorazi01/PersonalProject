@@ -9,5 +9,6 @@ public class MemberDTO {
 	private String memberPwd;
 	private String memberNickname;
 	private String memberJoinDate;
+	private String memberRole;
 
 }
