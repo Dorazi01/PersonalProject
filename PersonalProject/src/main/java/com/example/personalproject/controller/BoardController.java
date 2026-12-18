@@ -40,9 +40,10 @@ public class BoardController {
 	public ResponseEntity<?> boardDetail(@PathVariable("boardId") int boardId, HttpSession session) {
 		
 	    MemberDTO loginUser = (MemberDTO) session.getAttribute("loginUser");
+	    
+	    
+	    
 	    BoardDTO board = boardService.getBoard(boardId, loginUser);
-	    
-	    
 	    
 	    if (board == null) {
 	        return ResponseEntity.notFound().build();
@@ -108,6 +109,7 @@ public class BoardController {
 		    }
 		}
 		
+		//게시글 검색을 위한 매핑
 		@GetMapping("/search")
 		public ResponseEntity<BoardPageDTO> boardSearch(
 		        @RequestParam(value = "type", defaultValue = "제목+내용") String type,
@@ -145,5 +147,8 @@ public class BoardController {
 		        return ResponseEntity.badRequest().body(e.getMessage());
 		    }
 		}
+		
+		
+		
 
 }

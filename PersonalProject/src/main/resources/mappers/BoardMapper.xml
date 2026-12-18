@@ -26,8 +26,8 @@
     FROM BOARD b
     JOIN MEMBER m ON m.MEMBER_ID = b.MEMBER_ID
     WHERE b.BOARD_ID = #{boardId}
-	</select>
-	
+	</select> 
+	<!-- 게시글 상세 페이지 화면 -->
 	
 	<select id="countRecentRecs" resultType="int">
 	    SELECT COUNT(*)
@@ -36,11 +36,13 @@
 	      AND MEMBER_ID = #{memberId}
 	      AND RECS_DATE >= SYSDATE - 1
 	</select>
+	<!-- 이 유저가 이 게시글에 1일 내에 추천했는지 확인 -->
 	
 	<insert id="insertRecs">
 	    INSERT INTO BOARD_RECS (RECS_ID, BOARD_ID, MEMBER_ID, RECS_TYPE, RECS_DATE)
 	    VALUES (SEQ_BOARD_RECS.NEXTVAL, #{boardId}, #{memberId}, #{recsType}, SYSDATE)
 	</insert>
+	<!-- 추천 이력 생성 -->
 	
 	<select id="lockBoard" resultType="int">
 	    SELECT BOARD_ID
@@ -48,13 +50,13 @@
 	    WHERE BOARD_ID = #{boardId}
 	    FOR UPDATE
 	</select>
-   	
+   	<!-- 기능 여러번 호출을 막기 위한 게시글 잠그기 -->
    	
    	<update id="updateHit">
 	   	UPDATE BOARD SET BOARD_HIT = BOARD_HIT + 1
 		WHERE BOARD_ID = #{boardId}
    	</update>
-   	
+   	<!-- 현재 게시글의 조회수 + 1 -->
    	
    	<insert id="insertBoard" parameterType="com.example.personalproject.dto.BoardDTO">
     <selectKey keyProperty="boardId" resultType="int" order="BEFORE">
@@ -74,6 +76,7 @@
         #{categoryId}
     )
 	</insert>
+	<!-- 게시글 작성, selectKey는 작성 후 게시글 리스트로 넘겨지기 위함 -->
 
 	<insert id="insertBoardImage" parameterType="com.example.personalproject.dto.BoardImageDTO">
 	    INSERT INTO BOARD_IMAGE (
@@ -88,6 +91,7 @@
 	        #{imageOrder}
 	    )
 	</insert>
+	<!-- 게시글 이미지 테이블에 이미지 데이터 추가 -->
 	
 	
 	<select id="selectImagePaths" resultType="string">
@@ -96,6 +100,7 @@
 	    WHERE BOARD_ID = #{boardId}
 	    ORDER BY IMAGE_ORDER
 	</select>
+	<!-- 게시글 이미지의 경로를 조회 -->
 	
 	
 	
@@ -137,6 +142,10 @@
 	    ORDER BY b.BOARD_ID DESC
 	    OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
 	</select>
+	<!-- 리뉴얼된 게시글 리스트 쿼리
+			searchWhere 을 사용해 게시글 검색 조건에 따라 결과를 다르게 작성 (재사용 위해 따로 빼놨음)
+			
+	 -->
 	
 	<select id="countSearchBoard" parameterType="com.example.personalproject.dto.BoardSearchDTO"
 	        resultType="int">
@@ -145,6 +154,7 @@
 	    JOIN MEMBER m ON m.MEMBER_ID = b.MEMBER_ID
 	    <include refid="searchWhere"/>
 	</select>
+	<!-- 조회된 게시글 몇건인지 확인용 -->
 		
 	
 	<update id="deleteBoard">
@@ -152,7 +162,31 @@
 	    SET IS_DELETED = 'Y'
 	    WHERE BOARD_ID = #{boardId}
 	</update>
+	<!-- 삭제판단 멤버만 변경함 -->
 	
+	<select id="selectDeletedBoards" resultType="com.example.personalproject.dto.BoardDTO">
+    SELECT
+        b.BOARD_ID          AS boardId,
+        b.BOARD_TITLE       AS boardTitle,
+        b.BOARD_CONTENT     AS boardContent,
+        b.BOARD_HIT         AS boardHit,
+        TO_CHAR(b.BOARD_DATE, 'YYYY-MM-DD') AS boardDate,
+        m.MEMBER_NICKNAME   AS memberNickname,
+        b.IS_DELETED        AS isDeleted
+    FROM BOARD b
+    JOIN MEMBER m ON m.MEMBER_ID = b.MEMBER_ID
+    WHERE b.IS_DELETED = 'Y'
+    ORDER BY b.BOARD_ID DESC
+    OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+</select>
+	<!-- 페이징 리스트를 위한 OFFSET FETCH NEXT -->
+
+<select id="countDeletedBoards" resultType="int">
+    SELECT COUNT(*)
+    FROM BOARD
+    WHERE IS_DELETED = 'Y'
+</select>
+	<!-- 삭제된 게시글 총 갯수 찾기 -->
 	
 	
 	

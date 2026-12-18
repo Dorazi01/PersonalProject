@@ -123,7 +123,7 @@ function BoardDetail({ loginUser, onRequireLogin }) {
         loadComments();
     };
 
-    if (notFound) return <p>존재하지 않는 게시글입니다.</p>;
+    if (notFound) return <p>존재하지 않거나 삭제된 게시글입니다.</p>;
     if (!board) return <p>불러오는 중...</p>;
 
     // 최상위 댓글과 답글 분리

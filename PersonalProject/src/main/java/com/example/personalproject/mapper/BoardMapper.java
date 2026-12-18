@@ -49,5 +49,11 @@ public interface BoardMapper {
 	
 	void deleteBoard(@Param("boardId") int boardId);
 	//게시글 번호를 인수로 받아 게시글 삭제
+	
+	List<BoardDTO> selectDeletedBoards(@Param("offset") int offset, @Param("size") int size);
+	//삭제된 게시글만 따로 조회하는용
+
+	int countDeletedBoards();
+	//삭제된 게시글 갯수 확인용
 
 }

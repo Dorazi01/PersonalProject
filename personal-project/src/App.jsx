@@ -6,6 +6,7 @@ import BoardDetail from './components/BoardDetail'
 import MemberJoin from './components/MemberJoin'
 import LoginModal from './components/LoginModal'
 import BoardWrite from './components/BoardWrite'
+import AdminDeletedList from './components/AdminDeletedList'
 
 
 // App.jsx
@@ -72,6 +73,7 @@ function App() {
     />
         <Route path="/join" element={<MemberJoin />} />
         <Route path="/board/:boardId" element={<BoardDetail loginUser={loginUser} onRequireLogin={() => setIsLoginOpen(true)} />} />
+        <Route path="/admin/deleted" element={<AdminDeletedList/>} />
         <Route path="/write" element={<BoardWrite/>} />
       </Routes>
 
