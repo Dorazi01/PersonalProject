@@ -41,6 +41,9 @@ function App() {
           <div className="navbar__logo">커뮤니티</div>
           <ul className="navbar__menu">
             <li><Link to="/">게시판</Link></li>
+            {loginUser?.memberRole === "ADMIN" && (
+                <li><Link to="/admin/boards/deleted">관리</Link></li>
+            )}
           </ul>
           <div className="navbar__auth">
             { !loginUser &&<Link to="/join" className='btn btn-ghost'>회원가입</Link>}
@@ -73,7 +76,7 @@ function App() {
     />
         <Route path="/join" element={<MemberJoin />} />
         <Route path="/board/:boardId" element={<BoardDetail loginUser={loginUser} onRequireLogin={() => setIsLoginOpen(true)} />} />
-        <Route path="/admin/deleted" element={<AdminDeletedList/>} />
+        <Route path="/admin/boards/deleted" element={<AdminDeletedList />} />
         <Route path="/write" element={<BoardWrite/>} />
       </Routes>
 

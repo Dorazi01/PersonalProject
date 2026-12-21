@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import "../css/BoardList.css";
+import AdminLogModal from "./AdminLogModal";
 
 function AdminDeletedList() {
     const [boards, setBoards] = useState([]);
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [errorMsg, setErrorMsg] = useState("");
+    const [isLogOpen, setIsLogOpen] = useState(false);
 
     useEffect(() => {
         fetch(`/api/admin/boards/deleted?page=${page}&size=10`)
@@ -40,6 +42,12 @@ function AdminDeletedList() {
 
     return (
         <main className="board-container">
+            <div className="list-toolbar">
+                <div className="list-toolbar__left" />
+                <button className="btn btn-primary" onClick={() => setIsLogOpen(true)}>
+                    📋 운영 로그
+                </button>
+            </div>
             <div className="board-card">
                 <h1 className="board-title">삭제된 게시글 (운영자)</h1>
                 <table className="post-table">
@@ -74,8 +82,10 @@ function AdminDeletedList() {
                     <button className="pagination__btn" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>다음 ›</button>
                 </div>
             </div>
+                {isLogOpen && <AdminLogModal onClose={() => setIsLogOpen(false)} />}
         </main>
+        
     );
 }
 
-export default AdminDeletedList;
+export default AdminDeletedList;    

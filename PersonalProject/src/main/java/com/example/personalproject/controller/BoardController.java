@@ -128,8 +128,11 @@ public class BoardController {
 	
 		//게시글 삭제를 위한 매핑
 		@DeleteMapping("/{boardId}")
-		public ResponseEntity<?> deleteBoard(@PathVariable("boardId") int boardId, HttpSession session) {
-			//가져오는 매개변수 : 게시글 번호, 세션에 저장되어있는 로그인한 멤버 정보
+		public ResponseEntity<?> deleteBoard(@PathVariable("boardId") int boardId, 
+											 @RequestBody(required = false) Map<String, String> body, 
+											 HttpSession session) {
+			//가져오는 매개변수 : 게시글 번호, 세션에 저장되어있는 로그인한 멤버 정보 + 삭제 사유 (관리자가 삭제했을  경우에만)
+			
 			
 			//로그인 유저 정보가 같은지 확인
 		    MemberDTO loginUser = (MemberDTO) session.getAttribute("loginUser");
@@ -137,9 +140,10 @@ public class BoardController {
 		        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
 		    }
 		    
-		    //게시글 작성 시도
+		    String reason = (body == null) ? null : body.get("reason");
+
 		    try {
-		        boardService.deleteBoard(boardId, loginUser.getMemberId());
+		        boardService.deleteBoard(boardId, loginUser, reason);
 		        return ResponseEntity.ok("success");
 		    } catch (SecurityException e) {
 		        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.personalproject.mapper.AdminMapper">
+
+    <insert id="insertAdminLog">
+        INSERT INTO ADMIN_LOG (
+            LOG_ID, ADMIN_ID, ACTION_TYPE, TARGET_TYPE, TARGET_ID, REASON, DETAIL
+        ) VALUES (
+            SEQ_ADMIN_LOG.NEXTVAL,
+            #{adminId},
+            #{actionType},
+            #{targetType},
+            #{targetId},
+            #{reason,jdbcType=VARCHAR},
+            #{detail,jdbcType=VARCHAR}
+        )
+    </insert><!-- 입력받은 데이터 DB에 저장용 -->
+    
+    <sql id="adminLogWhere">
+	    <where> <!-- 검색 조건이 있을 때 -->
+	        <if test="actionType != null and actionType != ''">
+	            l.ACTION_TYPE = #{actionType}
+	        </if>
+	    </where>
+	</sql>
+	
+	<select id="selectAdminLogs" parameterType="com.example.personalproject.dto.AdminLogSearchDTO"
+	        resultType="com.example.personalproject.dto.AdminLogDTO">
+	    SELECT
+	        l.LOG_ID            AS logId,
+	        l.ADMIN_ID          AS adminId,
+	        m.MEMBER_NICKNAME   AS adminNickname,
+	        l.ACTION_TYPE       AS actionType,
+	        l.TARGET_TYPE       AS targetType,
+	        l.TARGET_ID         AS targetId,
+	        l.REASON            AS reason,
+	        l.DETAIL            AS detail,
+	        TO_CHAR(l.ACTION_DATE, 'YYYY-MM-DD HH24:MI') AS actionDate
+	    FROM ADMIN_LOG l
+	    JOIN MEMBER m ON m.MEMBER_ID = l.ADMIN_ID
+	    <include refid="adminLogWhere"/>
+	    ORDER BY l.LOG_ID DESC
+	    OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+	</select>
+	<!-- 전체 검색 + 검색 조건 적용 -->
+	
+	<select id="countAdminLogs" parameterType="com.example.personalproject.dto.AdminLogSearchDTO"
+	        resultType="int">
+	    SELECT COUNT(*)
+	    FROM ADMIN_LOG l
+	    <include refid="adminLogWhere"/>
+	</select>
+	<!-- 검색된 결과의 갯수 확인 -->
+	
+	<select id="selectAdminLogById" resultType="com.example.personalproject.dto.AdminLogDTO">
+	    SELECT
+	        l.LOG_ID            AS logId,
+	        l.ADMIN_ID          AS adminId,
+	        m.MEMBER_NICKNAME   AS adminNickname,
+	        l.ACTION_TYPE       AS actionType,
+	        l.TARGET_TYPE       AS targetType,
+	        l.TARGET_ID         AS targetId,
+	        l.REASON            AS reason,
+	        l.DETAIL            AS detail,
+	        TO_CHAR(l.ACTION_DATE, 'YYYY-MM-DD HH24:MI') AS actionDate
+	    FROM ADMIN_LOG l
+	    JOIN MEMBER m ON m.MEMBER_ID = l.ADMIN_ID
+	    WHERE l.LOG_ID = #{logId}
+	</select>
+	<!-- 처리된 로그의 어드민 닉네임을 가져오기 위함 -->
+
+</mapper>

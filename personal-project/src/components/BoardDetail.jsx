@@ -55,13 +55,25 @@ function BoardDetail({ loginUser, onRequireLogin }) {
 
     // 게시글 삭제 (소프트 삭제)
     const handleDeleteBoard = async () => {
-        if (!window.confirm("게시글을 삭제하시겠습니까?")) return;
-        const res = await fetch(`/api/board/${boardId}`, { method: "DELETE" });
-        if (res.status === 401) return setShowLoginToast(true);
-        if (!res.ok) return alert(await res.text());
-        alert("게시글이 삭제되었습니다.");
-        navigate("/");
-    };
+    if (!window.confirm("게시글을 삭제하시겠습니까?")) return;
+
+    let reason = null;
+    if (!isOwner) {
+        reason = window.prompt("삭제 사유를 입력해 주세요.");
+        if (reason === null) return;                 // 취소
+        if (!reason.trim()) return alert("삭제 사유는 필수입니다.");
+    }
+
+    const res = await fetch(`/api/board/${boardId}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason }),
+    });
+    if (res.status === 401) return setShowLoginToast(true);
+    if (!res.ok) return alert(await res.text());
+    alert("게시글이 삭제되었습니다.");
+    navigate("/");
+};
 
     // 추천 / 비추천
     const handleVote = async (recsType) => {
@@ -130,9 +142,11 @@ function BoardDetail({ loginUser, onRequireLogin }) {
     const topComments = comments.filter((c) => c.parentId == null);
     const repliesOf = (id) => comments.filter((c) => c.parentId === id);
 
-    // 본인 글이고 삭제되지 않은 글일 때만 삭제 버튼 노출
-    const canDeleteBoard =
-        loginUser && board.isDeleted === "N" && board.memberId === loginUser.memberId;
+    // 본인 글이고 삭제되지 않은 글일 때 + 어드민만 삭제 버튼 노출
+    const isAdmin = loginUser?.memberRole === "ADMIN";
+    const isOwner = loginUser && board.memberId === loginUser.memberId;
+
+    const canDeleteBoard = board.isDeleted === "N" && (isOwner || isAdmin);
 
     return (
         <div>

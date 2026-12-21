@@ -13,6 +13,7 @@ import com.example.personalproject.dto.BoardImageDTO;
 import com.example.personalproject.dto.BoardPageDTO;
 import com.example.personalproject.dto.BoardSearchDTO;
 import com.example.personalproject.dto.MemberDTO;
+import com.example.personalproject.mapper.AdminMapper;
 import com.example.personalproject.mapper.BoardMapper;
 
 @Service
@@ -22,7 +23,8 @@ public class BoardService {
 	private BoardMapper boardMapper;
 	@Autowired
 	private FileStorageService fileStorageService;
-	
+	@Autowired
+	private AdminMapper adminMapper;
 	
 	
 	// 게시글 상세보기 (매개변수로 게시글 번호)
@@ -96,28 +98,42 @@ public class BoardService {
 	    return result;
 	}
 	
+	
+	
+	
+	
 	//삭제 기능 추가
 	//트랙잭션 선언
 	@Transactional
-	public void deleteBoard(int boardId, int memberId) {
+	public void deleteBoard(int boardId, MemberDTO requester, String reason) {
+		
 		//게시글이 존재하는지부터 찾음
 	    BoardDTO target = boardMapper.selectBoardById(boardId);
+	    
+	    
+	    
 	    if (target == null) {
 	        throw new IllegalArgumentException("존재하지 않는 게시글입니다.");
 	    }
+	    
 	    //이미 삭제된 게시글의 경우
 	    if ("Y".equals(target.getIsDeleted())) {
 	        throw new IllegalArgumentException("이미 삭제된 게시글입니다.");
 	    }
-	    //삭제하려는 사람이 작성자가 아닐경우
-	    if (target.getMemberId() != memberId) {
-	        throw new SecurityException("삭제 권한이 없습니다.");
-	    }
 	    
-	    //삭제 기능 실행
+	    
+	    
+	    
+	    boolean isOwner = target.getMemberId() == requester.getMemberId();
+	    boolean isAdmin = "ADMIN".equals(requester.getMemberRole());
+	    if (!isOwner && !isAdmin) throw new SecurityException("삭제 권한이 없습니다.");
+	    if (!isOwner && (reason == null || reason.isBlank())) throw new IllegalArgumentException("삭제 사유를 입력해 주세요.");
+
 	    boardMapper.deleteBoard(boardId);
+	    if (!isOwner) {
+	        adminMapper.insertAdminLog(requester.getMemberId(), "BOARD_DELETE", "BOARD", boardId, reason, null);
+	    }
 	}
-	
 	
 	//삭제된 게시글 리스트 가져오는 메서드 (BoardPageDTO에는 검색조건과 검색결과가 적용된 BoardDTO리스트가 들어있음)
 	public BoardPageDTO getDeletedBoardPage(int page, int size) {
