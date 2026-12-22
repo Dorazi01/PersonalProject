@@ -1,6 +1,7 @@
 package com.example.personalproject.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -65,24 +66,28 @@ public class CommentController {
         }
     }
 
-    // 삭제: 작성자 본인만 가능 (소프트 삭제)
+    
+    // 삭제: 작성자 + 어드민만 가능(소프트 삭제)
     @DeleteMapping("/comments/{commentId}")
     public ResponseEntity<?> delete(@PathVariable("commentId") int commentId,
+                                    @RequestBody(required = false) Map<String, String> body,
                                     HttpSession session) {
-    	//똑같이 백엔드에서도 로그인 확인
+    	//똑같이 백엔드에서도 권환 확인
         MemberDTO loginUser = (MemberDTO) session.getAttribute("loginUser");
         if (loginUser == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
         }
         
-        
-        try { //삭제 처리 시도
-            commentService.deleteComment(commentId, loginUser.getMemberId());
+        //사유 가져오기 : 삼항연산자를 사용해서
+        String reason = (body == null) ? null : body.get("reason");
+        try {
+            commentService.deleteComment(commentId, loginUser, reason);
+            //수정됨 : 삭제 사유에 해당하는 reason 추가
             return ResponseEntity.ok("success");
         } catch (SecurityException e) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 }

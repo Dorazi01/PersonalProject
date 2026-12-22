@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.personalproject.dto.CommentDTO;
+import com.example.personalproject.dto.MemberDTO;
+import com.example.personalproject.mapper.AdminMapper;
 import com.example.personalproject.mapper.CommentMapper;
 
 @Service
@@ -14,6 +16,8 @@ public class CommentService {
 
     @Autowired
     private CommentMapper commentMapper;
+    @Autowired
+    private AdminMapper adminMapper;
 
     public List<CommentDTO> getComments(int boardId) {
         return commentMapper.selectCommentsByBoard(boardId);
@@ -45,21 +49,40 @@ public class CommentService {
         //댓글 작성
     }
 
+    
+    //댓글 삭제 기능 / 추가 : 운영자 일 경우 삭제 사유 작성
     @Transactional
-    public void deleteComment(int commentId, int memberId) {
+    public void deleteComment(int commentId, MemberDTO requester, String reason) {
+    	//멤버변수 나열 / 1.삭제하려는 댓글id, 요청자, 삭제 사유 문자열
     	
+    	//삭제하려는 댓글id로 댓글의 정보 가져오기
         CommentDTO target = commentMapper.selectCommentById(commentId);
-        //삭제하려는 댓글이 보이지 않을때
+        
+        //예외처리
         if (target == null) {
             throw new IllegalArgumentException("존재하지 않는 댓글입니다.");
         }
-        //삭제하려는 사람이 작성한 사람이 아닐 때
-        if (target.getMemberId() != memberId) {
-            throw new SecurityException("삭제 권한이 없습니다.");
+        if ("Y".equals(target.getIsDeleted())) {
+            throw new IllegalArgumentException("이미 삭제된 댓글입니다.");
         }
         
-        //댓글 삭제처리.
+        
+        //작성자이거나, 어드민일 경우 판단
+        boolean isOwner = target.getMemberId() == requester.getMemberId();
+        boolean isAdmin = "ADMIN".equals(requester.getMemberRole());
+        
+        
+        if (!isOwner && !isAdmin) throw new SecurityException("삭제 권한이 없습니다.");
+        if (!isOwner && (reason == null || reason.isBlank())) {
+            throw new IllegalArgumentException("삭제 사유를 입력해 주세요.");
+        }
+        
+        //작성자일 경우
         commentMapper.deleteComment(commentId);
         
+        //어드민일 경우 삭제 로그 삽입
+        if (!isOwner) {
+            adminMapper.insertAdminLog(requester.getMemberId(), "COMMENT_DELETE", "COMMENT", commentId, reason, null);
+        }
     }
 }

@@ -53,6 +53,7 @@ function BoardDetail({ loginUser, onRequireLogin }) {
         return () => clearTimeout(timer);
     }, [showLoginToast]);
 
+
     // 게시글 삭제 (소프트 삭제)
     const handleDeleteBoard = async () => {
     if (!window.confirm("게시글을 삭제하시겠습니까?")) return;
@@ -73,7 +74,7 @@ function BoardDetail({ loginUser, onRequireLogin }) {
     if (!res.ok) return alert(await res.text());
     alert("게시글이 삭제되었습니다.");
     navigate("/");
-};
+    };
 
     // 추천 / 비추천
     const handleVote = async (recsType) => {
@@ -127,11 +128,32 @@ function BoardDetail({ loginUser, onRequireLogin }) {
         }
     };
 
-    const handleDeleteComment = async (commentId) => {
+    //프론트 : 백엔드 매핑
+    const handleDeleteComment = async (commentId, ownerId) => {
         if (!window.confirm("댓글을 삭제하시겠습니까?")) return;
-        const res = await fetch(`/api/board/comments/${commentId}`, { method: "DELETE" });
+
+        //현재 작성자인지 판단함
+        const isOwnComment = loginUser && ownerId === loginUser.memberId;
+
+        //삭제 사유 초기화
+        let reason = null;
+
+        //작성자가 아닌 경우는 어드민밖에 없음
+        if (!isOwnComment) {
+            reason = window.prompt("삭제 사유를 입력해 주세요.");
+            if (reason === null) return;                 // 취소
+            if (!reason.trim()) return alert("삭제 사유는 필수입니다.");
+        }
+
+        //api/board/comments/번호 메서드를 호출 : 이곳에서 댓글 삭제가 진행되며, 어드민의 경우 로그가 남음
+        const res = await fetch(`/api/board/comments/${commentId}`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ reason }),
+        });
         if (res.status === 401) return setShowLoginToast(true);
         if (!res.ok) return alert(await res.text());
+
         loadComments();
     };
 
@@ -260,7 +282,8 @@ function BoardDetail({ loginUser, onRequireLogin }) {
                                                         답글
                                                     </button>
                                                 )}
-                                                {c.isDeleted === "N" && loginUser && c.memberId === loginUser.memberId && (
+                                                {c.isDeleted === "N" && loginUser &&
+                                                    (c.memberId === loginUser.memberId || loginUser.memberRole === "ADMIN") && (
                                                 // 삭제되지 않았으며 / 작성자와 현재 로그인한 유저가 같을때만
                                                     <button
                                                         className="comment-item__reply-btn"
@@ -318,7 +341,8 @@ function BoardDetail({ loginUser, onRequireLogin }) {
                                                         {r.isDeleted === "Y" ? "삭제된 댓글" : r.memberNickname}
                                                     </span>
                                                     <span>{r.commentDate}</span>
-                                                    {r.isDeleted === "N" && loginUser && r.memberId === loginUser.memberId && (
+                                                    {r.isDeleted === "N" && loginUser &&
+                                                        (r.memberId === loginUser.memberId || loginUser.memberRole === "ADMIN") && (
                                                         <button
                                                             className="comment-item__reply-btn"
                                                             onClick={() => handleDeleteComment(r.commentId)}
