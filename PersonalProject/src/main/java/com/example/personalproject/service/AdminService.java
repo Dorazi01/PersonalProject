@@ -1,14 +1,16 @@
 package com.example.personalproject.service;
 
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.personalproject.dto.AdminLogDTO;
 import com.example.personalproject.dto.AdminLogPageDTO;
 import com.example.personalproject.dto.AdminLogSearchDTO;
+import com.example.personalproject.dto.BoardPageDTO;
+import com.example.personalproject.dto.CommentPageDTO;
 import com.example.personalproject.mapper.AdminMapper;
+import com.example.personalproject.mapper.BoardMapper;
+import com.example.personalproject.mapper.CommentMapper;
 
 
 @Service
@@ -16,6 +18,10 @@ public class AdminService {
 
     @Autowired
     private AdminMapper adminMapper;
+    @Autowired
+    private BoardMapper boardMapper;
+    @Autowired
+    private CommentMapper commentMapper;
 
     
     //관리 로그 조회
@@ -41,6 +47,8 @@ public class AdminService {
         //검색 결과 반환
         return result;
     }
+    
+  
 
     //로그 리스트에서 로그 클릭시 로그Id로 상세 모달창 불러오는 기능
     public AdminLogDTO getAdminLog(int logId) {
@@ -50,4 +58,37 @@ public class AdminService {
         }
         return log;
     }
+    
+  //삭제된 게시글 리스트 가져오는 메서드 (BoardPageDTO에는 검색조건과 검색결과가 적용된 BoardDTO리스트가 들어있음)
+  	public BoardPageDTO getDeletedBoardPage(int page, int size) {
+  	    if (page < 1) page = 1;
+  	    if (size < 1) size = 10;
+  	    //오류 차단용 page size값 정상화
+
+  	    int offset = (page - 1) * size;
+  	    BoardPageDTO result = new BoardPageDTO();
+  	    result.setBoards(boardMapper.selectDeletedBoards(offset, size));
+  	    result.setTotalCount(boardMapper.countDeletedBoards());
+  	    result.setPage(page);
+  	    result.setSize(size);
+  	    result.setTotalPages((int) Math.ceil((double) result.getTotalCount() / size));
+  	    return result;
+  	}
+  	
+  	
+  //삭제된 댓글 리스트 가져오는 메서드 (CommentPageDTO에는 검색조건과 검색결과가 적용된 CommentDTO리스트가 들어있음)
+  	public CommentPageDTO getDeletedCommentPage(int page, int size) {
+  	    if (page < 1) page = 1;
+  	    if (size < 1) size = 10;
+  	    //오류 차단용 page size값 정상화
+
+  	    int offset = (page - 1) * size;
+  	    CommentPageDTO result = new CommentPageDTO();
+  	    result.setComments(commentMapper.selectDeletedComments(offset, size));
+  	    result.setTotalCount(commentMapper.countDeletedComments());
+  	    result.setPage(page);
+  	    result.setSize(size);
+  	    result.setTotalPages((int) Math.ceil((double) result.getTotalCount() / size));
+  	    return result;
+  	}
 }

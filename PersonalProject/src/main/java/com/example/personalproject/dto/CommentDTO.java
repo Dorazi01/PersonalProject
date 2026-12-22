@@ -12,4 +12,7 @@ public class CommentDTO {
     String commentDate;        // TO_CHAR로 문자열 변환
     String isDeleted;          // 'Y' / 'N'
     String memberNickname;     // JOIN으로 가져옴
+    
+    Integer logId;
+//    조인 속성 : 운영자가 임의로 삭제한 로그 Id를 가져옴 / 작성자 임의 삭제시 null을 받을 수 있게 Integer로 선언
 }

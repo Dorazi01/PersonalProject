@@ -128,7 +128,7 @@ function BoardDetail({ loginUser, onRequireLogin }) {
         }
     };
 
-    //프론트 : 백엔드 매핑
+    //프론트 - 백엔드 매핑
     const handleDeleteComment = async (commentId, ownerId) => {
         if (!window.confirm("댓글을 삭제하시겠습니까?")) return;
 

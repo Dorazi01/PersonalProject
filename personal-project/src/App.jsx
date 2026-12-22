@@ -7,6 +7,7 @@ import MemberJoin from './components/MemberJoin'
 import LoginModal from './components/LoginModal'
 import BoardWrite from './components/BoardWrite'
 import AdminDeletedList from './components/AdminDeletedList'
+import AdminDeletedCommentList from './components/AdminDeletedCommentList'
 
 
 // App.jsx
@@ -42,9 +43,12 @@ function App() {
           <ul className="navbar__menu">
             <li><Link to="/">게시판</Link></li>
             {loginUser?.memberRole === "ADMIN" && (
-                <li><Link to="/admin/boards/deleted">관리</Link></li>
+                <>
+                    <li><Link to="/admin/boards/deleted">글 관리</Link></li>
+                    <li><Link to="/admin/comments/deleted">댓글 관리</Link></li>
+                </>
             )}
-          </ul>
+        </ul>
           <div className="navbar__auth">
             { !loginUser &&<Link to="/join" className='btn btn-ghost'>회원가입</Link>}
             {!loginUser && <button className="btn btn-ghost" onClick={() => setIsLoginOpen(true)}>로그인</button>}
@@ -77,6 +81,7 @@ function App() {
         <Route path="/join" element={<MemberJoin />} />
         <Route path="/board/:boardId" element={<BoardDetail loginUser={loginUser} onRequireLogin={() => setIsLoginOpen(true)} />} />
         <Route path="/admin/boards/deleted" element={<AdminDeletedList />} />
+        <Route path="/admin/comments/deleted" element={<AdminDeletedCommentList />} />
         <Route path="/write" element={<BoardWrite/>} />
       </Routes>
 

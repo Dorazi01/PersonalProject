@@ -58,4 +58,35 @@
         WHERE COMMENT_ID = #{commentId}
     </update>
 		<!-- 댓글 내용을 삭제하는것보단, 지워졌다고 명시하는것이 나음  -->
+		
+		
+		<select id="selectDeletedComments" resultType="com.example.personalproject.dto.CommentDTO">
+		    SELECT
+		        c.COMMENT_ID                                   AS commentId,
+		        c.BOARD_ID                                     AS boardId,
+		        c.MEMBER_ID                                    AS memberId,
+		        c.PARENT_ID                                    AS parentId,
+		        c.COMMENT_CONTENT                              AS commentContent,
+		        TO_CHAR(c.COMMENT_DATE, 'YYYY-MM-DD HH24:MI')  AS commentDate,
+		        c.IS_DELETED                                   AS isDeleted,
+		        m.MEMBER_NICKNAME                              AS memberNickname,
+		        l.LOG_ID                                       AS logId
+		    FROM BOARD_COMMENT c
+		    JOIN MEMBER m ON m.MEMBER_ID = c.MEMBER_ID
+		    LEFT JOIN ADMIN_LOG l
+		           ON l.TARGET_TYPE = 'COMMENT'
+		          AND l.TARGET_ID = c.COMMENT_ID
+		          AND l.ACTION_TYPE = 'COMMENT_DELETE'
+		    WHERE c.IS_DELETED = 'Y'
+		    ORDER BY c.COMMENT_ID DESC
+		    OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+		</select>
+		<!-- 페이지네이션을 적용한 삭제된 댓글 조회 -->
+		
+		<select id="countDeletedComments" resultType="int">
+		    SELECT COUNT(*) FROM BOARD_COMMENT WHERE IS_DELETED = 'Y'
+		</select>
+		<!-- 삭제된 댓글의 전체 갯수 조회 -->
+		
+		
 </mapper>

@@ -32,8 +32,16 @@ public class AdminController {
     public ResponseEntity<BoardPageDTO> deletedBoards(
             @RequestParam(value = "page", defaultValue = "1") int page,
             @RequestParam(value = "size", defaultValue = "10") int size) {
-        return ResponseEntity.ok(boardService.getDeletedBoardPage(page, size));
+        return ResponseEntity.ok(adminService.getDeletedBoardPage(page, size));
         // 서비스에서 반환해주는 BoardPageDTO리스트를 여기서 반환함.
+    }
+    
+    
+    @GetMapping("/comments/deleted")
+    public ResponseEntity<?> deletedComments(
+            @RequestParam(value = "page", defaultValue = "1") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
+        return ResponseEntity.ok(adminService.getDeletedCommentPage(page, size));
     }
     
     
@@ -81,4 +89,7 @@ public class AdminController {
             return ResponseEntity.notFound().build();
         }
     }
+    
+    
+    
 }

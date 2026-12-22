@@ -82,7 +82,13 @@ function AdminDeletedList() {
                     <button className="pagination__btn" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>다음 ›</button>
                 </div>
             </div>
-                {isLogOpen && <AdminLogModal onClose={() => setIsLogOpen(false)} />}
+                            {isLogOpen && (
+                <AdminLogModal
+                    onClose={() => setIsLogOpen(false)}
+                    actionType="BOARD_DELETE"
+                    title="게시글 삭제 로그"
+                />
+            )}
         </main>
         
     );

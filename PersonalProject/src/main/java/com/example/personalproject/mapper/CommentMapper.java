@@ -22,4 +22,10 @@ public interface CommentMapper {
 	int deleteComment(@Param("commentId") int commentId);
 	// 삭제시 isDeleted 를 Y 로 바꾸기만 할것 (본문 변경은 없음)
 	// isDeleted가 Y일 경우 "삭제된 댓글입니다"로 출력되게 설정
+	
+	
+	//댓글 로그 확인용
+	int countDeletedComments();
+	List<CommentDTO> selectDeletedComments(@Param("offset") int offset, @Param("size") int size);
+	
 }

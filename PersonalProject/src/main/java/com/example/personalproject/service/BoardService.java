@@ -135,21 +135,7 @@ public class BoardService {
 	    }
 	}
 	
-	//삭제된 게시글 리스트 가져오는 메서드 (BoardPageDTO에는 검색조건과 검색결과가 적용된 BoardDTO리스트가 들어있음)
-	public BoardPageDTO getDeletedBoardPage(int page, int size) {
-	    if (page < 1) page = 1;
-	    if (size < 1) size = 10;
-	    //오류 차단용 page size값 정상화
-
-	    int offset = (page - 1) * size;
-	    BoardPageDTO result = new BoardPageDTO();
-	    result.setBoards(boardMapper.selectDeletedBoards(offset, size));
-	    result.setTotalCount(boardMapper.countDeletedBoards());
-	    result.setPage(page);
-	    result.setSize(size);
-	    result.setTotalPages((int) Math.ceil((double) result.getTotalCount() / size));
-	    return result;
-	}
+	
 	
 	
 	
