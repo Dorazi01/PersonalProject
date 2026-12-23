@@ -9,25 +9,28 @@
    	
    	
    	
-   	<select id="selectBoardById" parameterType="int" resultType="com.example.personalproject.dto.BoardDTO">
+   	<select id="selectBoardById" resultType="com.example.personalproject.dto.BoardDTO">
     SELECT
         b.BOARD_ID          AS boardId,
         b.BOARD_TITLE       AS boardTitle,
         b.BOARD_CONTENT     AS boardContent,
         b.BOARD_HIT         AS boardHit,
         TO_CHAR(b.BOARD_DATE, 'YYYY-MM-DD') AS boardDate,
-        b.MEMBER_ID AS memberId, 
-        b.IS_DELETED AS isDeleted,
+        b.MEMBER_ID         AS memberId,
+        b.IS_DELETED        AS isDeleted,
         m.MEMBER_NICKNAME   AS memberNickname,
+        b.CATEGORY_ID       AS categoryId,
+        c.CATEGORY_NAME     AS categoryName,
         (SELECT COUNT(*) FROM BOARD_RECS r
          WHERE r.BOARD_ID = b.BOARD_ID AND r.RECS_TYPE = '추천')  AS boardRecs,
         (SELECT COUNT(*) FROM BOARD_RECS r
          WHERE r.BOARD_ID = b.BOARD_ID AND r.RECS_TYPE = '비추천') AS boardAntirecs
     FROM BOARD b
     JOIN MEMBER m ON m.MEMBER_ID = b.MEMBER_ID
+    JOIN CATEGORY c ON c.CATEGORY_ID = b.CATEGORY_ID
     WHERE b.BOARD_ID = #{boardId}
-	</select> 
-	<!-- 게시글 상세 페이지 화면 -->
+</select>
+	<!-- 게시글 상세 페이지 화면의 추가 : 카테고리 내용 표시 -->
 	
 	<select id="countRecentRecs" resultType="int">
 	    SELECT COUNT(*)

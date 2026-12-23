@@ -190,6 +190,7 @@ function BoardDetail({ loginUser, onRequireLogin }) {
             <main className="board-container">
                 <div className="board-card">
                     <div className="post-header">
+                        <span className="category-badge">[{board.categoryName}]</span>
                         <h1 className="post-header__title">{board.boardTitle}</h1>
                         <div className="post-meta">
                             <span className="post-meta__author">{board.memberNickname}</span>
