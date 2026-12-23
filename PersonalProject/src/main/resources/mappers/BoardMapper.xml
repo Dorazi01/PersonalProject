@@ -107,16 +107,18 @@
 		<!-- BoardMapper.xml: 목록 쿼리와 같은 SELECT에 WHERE만 추가 -->
 	<sql id="searchWhere">
 	    <where>
-	    	b.IS_DELETED = 'N' <!-- 추가 : 게시글이 삭제되었는지 여부 확인용 -->
-	    
+	        b.IS_DELETED = 'N'
+	        <if test="categoryId > 0">
+	            AND b.CATEGORY_ID = #{categoryId}
+	        </if>
 	        <if test="keyword != null and keyword != ''">
 	            <choose>
 	                <when test="type == '작성자'">
-	                    m.MEMBER_NICKNAME LIKE '%' || #{keyword} || '%'
+	                    AND m.MEMBER_NICKNAME LIKE '%' || #{keyword} || '%'
 	                </when>
 	                <otherwise>
-	                    (b.BOARD_TITLE LIKE '%' || #{keyword} || '%'
-	                     OR b.BOARD_CONTENT LIKE '%' || #{keyword} || '%')
+	                    AND (b.BOARD_TITLE LIKE '%' || #{keyword} || '%'
+	                         OR b.BOARD_CONTENT LIKE '%' || #{keyword} || '%')
 	                </otherwise>
 	            </choose>
 	        </if>
@@ -124,7 +126,7 @@
 	</sql>
 	
 	<select id="searchBoard" parameterType="com.example.personalproject.dto.BoardSearchDTO"
-	        resultType="com.example.personalproject.dto.BoardDTO">
+        resultType="com.example.personalproject.dto.BoardDTO">
 	    SELECT
 	        b.BOARD_ID          AS boardId,
 	        b.BOARD_TITLE       AS boardTitle,
@@ -135,9 +137,12 @@
 	        (SELECT COUNT(*) FROM BOARD_RECS r
 	         WHERE r.BOARD_ID = b.BOARD_ID AND r.RECS_TYPE = '추천')  AS boardRecs,
 	        (SELECT COUNT(*) FROM BOARD_RECS r
-	         WHERE r.BOARD_ID = b.BOARD_ID AND r.RECS_TYPE = '비추천') AS boardAntirecs
+	         WHERE r.BOARD_ID = b.BOARD_ID AND r.RECS_TYPE = '비추천') AS boardAntirecs,
+	        b.CATEGORY_ID       AS categoryId,
+	        c.CATEGORY_NAME     AS categoryName
 	    FROM BOARD b
 	    JOIN MEMBER m ON m.MEMBER_ID = b.MEMBER_ID
+	    JOIN CATEGORY c ON c.CATEGORY_ID = b.CATEGORY_ID
 	    <include refid="searchWhere"/>
 	    ORDER BY b.BOARD_ID DESC
 	    OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY

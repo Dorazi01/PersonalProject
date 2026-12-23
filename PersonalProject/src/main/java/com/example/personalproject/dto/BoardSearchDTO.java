@@ -8,6 +8,7 @@ public class BoardSearchDTO {
     String keyword = "";
     int page = 1;
     int size = 10;
+    int categoryId = 0;   // 0이면 전체
 
     // 매퍼의 OFFSET 계산용 (DB 컬럼이 아님)
     public int getOffset() {

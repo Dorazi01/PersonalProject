@@ -119,14 +119,15 @@ public class BoardController {
 		        @RequestParam(value = "type", defaultValue = "제목+내용") String type,
 		        @RequestParam(value = "keyword", defaultValue = "") String keyword,
 		        @RequestParam(value = "page", defaultValue = "1") int page,
-		        @RequestParam(value = "size", defaultValue = "10") int size) {
+		        @RequestParam(value = "size", defaultValue = "10") int size,
+		        @RequestParam(value = "categoryId", defaultValue = "0") int categoryId) {
 
 		    BoardSearchDTO search = new BoardSearchDTO();
 		    search.setType(type);
 		    search.setKeyword(keyword.trim());
 		    search.setPage(page);
 		    search.setSize(size);
-
+		    search.setCategoryId(categoryId);
 		    return ResponseEntity.ok(boardService.searchBoardPage(search));
 		}
 	

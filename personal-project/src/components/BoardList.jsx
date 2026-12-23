@@ -14,23 +14,34 @@ function BoardList({ loginUser, onRequireLogin }) {
     const [size, setSize] = useState(10);
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
+    const [categories, setCategories] = useState([]);   // 카테고리 목록 (칩 버튼용)
+    const [appliedCategoryId, setAppliedCategoryId] = useState(0);  // 0이면 전체
 
-    // 검색 조건, 페이지, 개수를 모두 반영해 조회
+    // 카테고리 목록 불러오기
+    useEffect(() => {
+        fetch("/api/board/categories")
+            .then((res) => res.json())
+            .then((data) => setCategories(Array.isArray(data) ? data : []))
+            .catch(console.error);
+    }, []);
+
+    // 검색 조건, 페이지, 개수, 카테고리를 모두 반영해 조회
     useEffect(() => {
         const params = new URLSearchParams({
             type: appliedType,
             keyword: appliedKeyword,
             page: String(page),
             size: String(size),
+            categoryId: String(appliedCategoryId),
         });
         fetch(`/api/board/search?${params.toString()}`)
             .then((res) => res.json())
             .then((data) => {
-                setBoards(data.boards);
-                setTotalPages(Math.max(data.totalPages, 1));
+                setBoards(Array.isArray(data.boards) ? data.boards : []);
+                setTotalPages(Math.max(data.totalPages ?? 1, 1));
             })
             .catch(console.error);
-    }, [appliedType, appliedKeyword, page, size]);
+    }, [appliedType, appliedKeyword, page, size, appliedCategoryId]);
 
     const handleWrite = () => {
         if (!loginUser) {
@@ -54,6 +65,12 @@ function BoardList({ loginUser, onRequireLogin }) {
     // 개수 변경: 1페이지로 되돌림
     const handleSizeChange = (e) => {
         setSize(Number(e.target.value));
+        setPage(1);
+    };
+
+    // 카테고리 칩 클릭: 해당 카테고리를 적용하고 1페이지로
+    const handleCategoryClick = (categoryId) => {
+        setAppliedCategoryId(categoryId);
         setPage(1);
     };
 
@@ -81,6 +98,28 @@ function BoardList({ loginUser, onRequireLogin }) {
                                 <option value={30}>30개씩 보기</option>
                             </select>
                         </div>
+
+                        {/* 카테고리 칩: 가로 나열, 넘치면 좌우 스크롤 */}
+                        <div className="category-chip-wrap">
+                            <button
+                                type="button"
+                                className={`category-chip${appliedCategoryId === 0 ? " is-active" : ""}`}
+                                onClick={() => handleCategoryClick(0)}
+                            >
+                                전체
+                            </button>
+                            {categories.map((cat) => (
+                                <button
+                                    key={cat.categoryId}
+                                    type="button"
+                                    className={`category-chip${appliedCategoryId === cat.categoryId ? " is-active" : ""}`}
+                                    onClick={() => handleCategoryClick(cat.categoryId)}
+                                >
+                                    {cat.categoryName}
+                                </button>
+                            ))}
+                        </div>
+
                         <button className="btn btn-primary" onClick={handleWrite}>✏️ 글쓰기</button>
                     </div>
 
@@ -88,6 +127,7 @@ function BoardList({ loginUser, onRequireLogin }) {
                         <thead>
                             <tr>
                                 <th className="col-no">번호</th>
+                                <th className="col-no">글머리</th>
                                 <th className="col-title">제목</th>
                                 <th className="col-author">작성자</th>
                                 <th className="col-date">날짜</th>
@@ -104,6 +144,7 @@ function BoardList({ loginUser, onRequireLogin }) {
                                 boards.map((b) => (
                                     <tr key={b.boardId}>
                                         <td>{b.boardId}</td>
+                                        <td>{b.categoryName}</td>
                                         <td>
                                             <Link className="post-title" to={`/board/${b.boardId}`}>{b.boardTitle}</Link>
                                         </td>

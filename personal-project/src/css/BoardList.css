@@ -720,3 +720,42 @@ select {
 }
 .search-input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-soft); }
 .search-bar .btn { height: 40px; }
+.list-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.list-toolbar__left {
+    flex-shrink: 0;
+}
+
+.category-chip-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding: 4px 2px;
+}
+
+.category-chip {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border: 1px solid #d0d5dd;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #475467;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.category-chip.is-active {
+    background: #4f46e5;
+    border-color: #4f46e5;
+    color: #ffffff;
+    font-weight: 600;
+}

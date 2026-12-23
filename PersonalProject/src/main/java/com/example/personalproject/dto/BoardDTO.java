@@ -11,7 +11,6 @@ public class BoardDTO {
 	String boardContent;
 	String boardDate;
 	int memberId;
-	int categoryId;
 	String isDeleted; //현재 게시글이 삭제되었는지
 	//조인용 키 속성
 	
@@ -19,6 +18,8 @@ public class BoardDTO {
 	int boardHit;
 	int boardRecs;	
 	int boardAntirecs;
+	int categoryId;
+	String categoryName;
 	//Select 저장용 속성
 	//스칼라 서브쿼리 사용
 	
