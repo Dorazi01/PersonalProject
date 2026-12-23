@@ -1,11 +1,15 @@
 package com.example.personalproject.controller;
 
+import java.util.Map;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -13,8 +17,12 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.personalproject.dto.AdminLogDTO;
 import com.example.personalproject.dto.AdminLogSearchDTO;
 import com.example.personalproject.dto.BoardPageDTO;
+import com.example.personalproject.dto.MemberDTO;
 import com.example.personalproject.service.AdminService;
 import com.example.personalproject.service.BoardService;
+import com.example.personalproject.service.CategoryService;
+
+import jakarta.servlet.http.HttpSession;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -25,6 +33,9 @@ public class AdminController {
     
     @Autowired
     private AdminService adminService;
+    
+    @Autowired
+    private CategoryService categoryService;
 
     
     // 인터셉터가 운영자 여부를 먼저 검사하므로 여기서 검사할 필요가 없어짐
@@ -91,5 +102,39 @@ public class AdminController {
     }
     
     
+    // 추가 : 카테고리 생성
+    @PostMapping("/categories/create")
+    public ResponseEntity<?> createCategory(@RequestBody Map<String, String> body) {
+        try {
+            categoryService.createCategory(body.get("categoryName"));
+            return ResponseEntity.ok("success");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+    
+    // 추가 : 카테고리 삭제
+    @DeleteMapping("/categories/delete/{categoryId}")
+    public ResponseEntity<?> deleteCategory(@PathVariable("categoryId") int categoryId,
+                                            @RequestBody(required = false) Map<String, String> body,
+                                            HttpSession session) {
+    						//매개변수 설명 : 삭제할 카테고리의 id / 삭제 사유 / 세션에 저장된 정보
+    	
+        MemberDTO loginUser = (MemberDTO) session.getAttribute("loginUser");
+        //로그인한 멤버 가져오기
+        
+        String reason = (body == null) ? null : body.get("reason");
+        //사유 가져오기, 없어도 상관없음 (선택사항)
+        
+        try {
+        	//카테고리 삭제 시도
+            categoryService.deleteCategory(categoryId, loginUser, reason);
+            
+            //성공시 반환
+            return ResponseEntity.ok("success");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
     
 }

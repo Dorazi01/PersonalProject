@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.personalproject.mapper.CategoryMapper">
+
+    <select id="selectCategories" resultType="com.example.personalproject.dto.CategoryDTO">
+        SELECT
+            CATEGORY_ID   AS categoryId,
+            CATEGORY_NAME AS categoryName
+        FROM CATEGORY
+        ORDER BY CATEGORY_ID
+    </select>
+    <!-- 카테고리 Id순으로 전부 가져오기 -->
+
+    <select id="countCategoryByName" resultType="int">
+        SELECT COUNT(*)
+        FROM CATEGORY
+        WHERE CATEGORY_NAME = #{categoryName}
+    </select>
+    <!-- 동일한 카테고리가 존재하는지 확인하고, 있으면 갯수 가져오기 -->
+
+    <insert id="insertCategory" parameterType="com.example.personalproject.dto.CategoryDTO">
+        <selectKey keyProperty="categoryId" resultType="int" order="BEFORE">
+            SELECT SEQ_CATEGORY.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO CATEGORY (CATEGORY_ID, CATEGORY_NAME)
+        VALUES (#{categoryId}, #{categoryName})
+    </insert>
+    <!-- 카테고리 추가. 앞의 selectKey는 동일 메서드에서 호출하기 위함-->
+    <!-- SelectKey 복습 : keyProperty가 어디에다 내부에 있는 값을 넣을지
+    	 / 지금의 경우 SEQ_CATEGORY.NEXTVAL을 호출하는 CategoryDTO 객체의 categoryId에 이 값을 미리 집어넣는다는 뜻
+    	 
+    	 왜 하냐 : 객체를 생성하자마자 사용해야 할 때, VALUES에 시퀀스 그대로 사용하면 Service의 DTO 객체엔 값이 저장되지 않음.
+    	 결국 BEFORE에서 DTO객체에 값을 넣어둬야함.
+    	 ex) 이후에 adminMapper.insertAdminLog(adminId, "CATEGORY_CREATE", "CATEGORY",
+                               category.getCategoryId(), null, null);
+        이런걸 사용해야 하기 때문에 미리 값을 넣어두는거임
+   	 -->
+   	 
+   	 
+   	 <select id="selectCategoryById" resultType="com.example.personalproject.dto.CategoryDTO">
+	    SELECT
+	        CATEGORY_ID   AS categoryId,
+	        CATEGORY_NAME AS categoryName,
+	        IS_DEFAULT    AS isDefault
+	    FROM CATEGORY
+	    WHERE CATEGORY_ID = #{categoryId}
+	</select>
+	<!-- 카테고리 하나의 정보 카테고리id를 조건으로 가져오기 -->
+	
+	<select id="selectDefaultCategoryId" resultType="int">
+	    SELECT CATEGORY_ID FROM CATEGORY WHERE IS_DEFAULT = 'Y'
+	</select>
+	<!-- 기본 카테고리 번호 가져오기 -->
+	
+	<update id="moveBoardsToDefault">
+	    UPDATE BOARD
+	    SET CATEGORY_ID = #{toCategoryId}
+	    WHERE CATEGORY_ID = #{fromCategoryId}
+	</update>
+	<!-- 예시 : CategoryId가 3인 애들이 1로 알아서 바뀜 -->
+	<!-- int moved = categoryMapper.moveBoardsToDefault(categoryId, defaultId);
+		이부분은 <update> 이기 때문에 자동으로 변경된 int 결과 행이 반환됨 -->
+	
+	<delete id="deleteCategory">
+	    DELETE FROM CATEGORY WHERE CATEGORY_ID = #{categoryId}
+	</delete>
+	<!-- 삭제되려는 카테고리를 참조하는 모든 글을 일반으로 바꾼 뒤에 카테고리를 삭제 -->
+   	 
+   	 <select id="countCategoryUsage" resultType="int">
+    SELECT COUNT(*) FROM BOARD WHERE CATEGORY_ID = #{categoryId}
+	</select>
+	<!-- 삭제하려는 카테고리 이동시 얼마나 이동되었는지 확인하기 위함 -->
+
+</mapper>

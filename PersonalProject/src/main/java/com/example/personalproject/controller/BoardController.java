@@ -21,8 +21,10 @@ import org.springframework.web.multipart.MultipartFile;
 import com.example.personalproject.dto.BoardDTO;
 import com.example.personalproject.dto.BoardPageDTO;
 import com.example.personalproject.dto.BoardSearchDTO;
+import com.example.personalproject.dto.CategoryDTO;
 import com.example.personalproject.dto.MemberDTO;
 import com.example.personalproject.service.BoardService;
+import com.example.personalproject.service.CategoryService;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -32,6 +34,8 @@ public class BoardController {
 	
 	@Autowired
 	private BoardService boardService;
+	@Autowired
+	private CategoryService categoryService;
 	
 	
 	
@@ -152,7 +156,11 @@ public class BoardController {
 		    }
 		}
 		
-		
+		//추가 : 카테고리 목록 조회
+		@GetMapping("/categories")
+		public ResponseEntity<List<CategoryDTO>> categories() {
+		    return ResponseEntity.ok(categoryService.getCategories());
+		}
 		
 
 }
