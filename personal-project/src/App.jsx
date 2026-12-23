@@ -8,6 +8,9 @@ import LoginModal from './components/LoginModal'
 import BoardWrite from './components/BoardWrite'
 import AdminDeletedList from './components/AdminDeletedList'
 import AdminDeletedCommentList from './components/AdminDeletedCommentList'
+import CategoryManageModal from './components/CategoryManageModal'
+
+
 
 
 // App.jsx
@@ -15,6 +18,7 @@ function App() {
   const [loginUser, setLoginUser] = useState(null)
   const [authLoading, setAuthLoading] = useState(true)
   const [isLoginOpen, setIsLoginOpen] = useState(false)
+  const [isCategoryOpen, setIsCategoryOpen] = useState(false)
 
   useEffect(() => {
     fetch("/api/member/me")
@@ -46,6 +50,7 @@ function App() {
                 <>
                     <li><Link to="/admin/boards/deleted">글 관리</Link></li>
                     <li><Link to="/admin/comments/deleted">댓글 관리</Link></li>
+                    <li><button type="button" className="btn btn-ghost" onClick={() => setIsCategoryOpen(true)}>카테고리 관리</button></li>
                 </>
             )}
         </ul>
@@ -91,6 +96,7 @@ function App() {
               onLoginSuccess={(user) => setLoginUser(user)}
           />
       )}
+      {isCategoryOpen && <CategoryManageModal onClose={() => setIsCategoryOpen(false)} />}
     </BrowserRouter>
   )
 }
