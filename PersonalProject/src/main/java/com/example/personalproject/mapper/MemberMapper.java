@@ -14,6 +14,11 @@ public interface MemberMapper {
 	MemberDTO selectLoginMember(@Param("memberLoginId") String memberLoginId,
             @Param("memberPwd") String memberPwd);
 	
+	MemberDTO selectMemberInfo(@Param("memberId") int memberId);
+	// 유저 정보 모달창에 띄울 사람 가져오기
+
+	MemberDTO selectMemberRoleById(@Param("memberId") int memberId);
+
 	
 
 }

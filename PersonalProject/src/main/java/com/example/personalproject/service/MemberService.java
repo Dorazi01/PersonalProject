@@ -29,5 +29,15 @@ public class MemberService {
 		return memberMapper.selectLoginMember(memberLoginId, memberPwd);
 		
 	}
+	
+	
+	// 회원 정보 조회 (글/댓글 수 포함). 공개/관리자 공통 조회이며 응답 가공은 컨트롤러에서 한다.
+    public MemberDTO getMemberInfo(int memberId) {
+        MemberDTO member = memberMapper.selectMemberInfo(memberId);
+        if (member == null) {
+            throw new IllegalArgumentException("존재하지 않는 회원입니다.");
+        }
+        return member;
+    }
 
 }

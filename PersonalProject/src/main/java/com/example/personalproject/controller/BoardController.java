@@ -40,6 +40,7 @@ public class BoardController {
 	
 	
 	
+	
 	@GetMapping("/{boardId}")
 	public ResponseEntity<?> boardDetail(@PathVariable("boardId") int boardId, HttpSession session) {
 		
@@ -163,5 +164,5 @@ public class BoardController {
 		    return ResponseEntity.ok(categoryService.getCategories());
 		}
 		
-
+		
 }

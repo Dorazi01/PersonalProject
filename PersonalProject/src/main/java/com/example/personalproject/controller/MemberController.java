@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -58,6 +59,20 @@ public class MemberController {
     public ResponseEntity<String> logout(HttpSession session) {
         session.invalidate();
         return ResponseEntity.ok("success");
+    }
+    
+ // 일반 사용자 공개 정보 (아이디, 타임아웃 제외)
+    @GetMapping("/{memberId}")
+    public ResponseEntity<?> memberPublicInfo(@PathVariable("memberId") int memberId) {
+        try {
+            MemberDTO m = memberService.getMemberInfo(memberId);
+            m.setMemberLoginId(null);
+            m.setBlockedUntil(null);
+            m.setMemberPwd(null);
+            return ResponseEntity.ok(m);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
     
     

@@ -10,5 +10,6 @@ public class MemberDTO {
 	private String memberNickname;
 	private String memberJoinDate;
 	private String memberRole;
+	private String blockedUntil;
 
 }

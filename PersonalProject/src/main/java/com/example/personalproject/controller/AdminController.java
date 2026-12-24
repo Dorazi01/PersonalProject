@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -21,6 +22,7 @@ import com.example.personalproject.dto.MemberDTO;
 import com.example.personalproject.service.AdminService;
 import com.example.personalproject.service.BoardService;
 import com.example.personalproject.service.CategoryService;
+import com.example.personalproject.service.MemberService;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -131,6 +133,50 @@ public class AdminController {
             categoryService.deleteCategory(categoryId, loginUser, reason);
             
             //성공시 반환
+            return ResponseEntity.ok("success");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+    
+    @Autowired
+    private MemberService memberService;
+
+    // 회원 상세 (관리자: 아이디, 타임아웃 포함 전체)
+    @GetMapping("/members/{memberId}")
+    public ResponseEntity<?> memberInfo(@PathVariable("memberId") int memberId) {
+        try {
+            return ResponseEntity.ok(memberService.getMemberInfo(memberId));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    // 역할 변경 (승급/강등)
+    @PutMapping("/members/{memberId}/role")
+    public ResponseEntity<?> changeRole(@PathVariable("memberId") int memberId,
+                                        @RequestBody Map<String, String> body,
+                                        HttpSession session) {
+        MemberDTO loginUser = (MemberDTO) session.getAttribute("loginUser");
+        try {
+            adminService.changeMemberRole(memberId, loginUser, body.get("role"));
+            return ResponseEntity.ok("success");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    //PutMapping은 이미 존재하는 데이터를 변경하는 매핑이래요
+    // 타임아웃 적용 / 해제 (days 없으면 해제)
+    @PutMapping("/members/{memberId}/timeout")
+    public ResponseEntity<?> changeTimeout(@PathVariable("memberId") int memberId,
+                                           @RequestBody Map<String, Object> body,
+                                           HttpSession session) {
+        MemberDTO loginUser = (MemberDTO) session.getAttribute("loginUser");
+        Integer days = body.get("days") == null ? null : ((Number) body.get("days")).intValue();
+        String reason = (String) body.get("reason");
+        try {
+            adminService.changeTimeout(memberId, loginUser, days, reason);
             return ResponseEntity.ok("success");
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());

@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Param;
 
 import com.example.personalproject.dto.AdminLogDTO;
 import com.example.personalproject.dto.AdminLogSearchDTO;
+import com.example.personalproject.dto.MemberDTO;
 
 //관리자가 사용할 SQL문
 @Mapper
@@ -25,6 +26,13 @@ public interface AdminMapper {
     int countAdminLogs(AdminLogSearchDTO search);
 
     AdminLogDTO selectAdminLogById(@Param("logId") int logId);
+    
+ // AdminMapper
+    int updateBlockedUntil(@Param("memberId") int memberId, @Param("days") Integer days);
+    
+    
+    
+    int updateMemberRole(@Param("memberId") int memberId, @Param("role") String role);
     
     
 }

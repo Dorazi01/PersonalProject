@@ -11,13 +11,41 @@
    		INSERT INTO MEMBER (MEMBER_ID , MEMBER_LOGINID, MEMBER_PWD, MEMBER_NICKNAME) VALUES
    		(SEQ_MEMBER.NEXTVAL,#{memberLoginId},#{memberPwd},#{memberNickname})
    		</insert>
+   		<!-- 회원가입용 insert SQL -->
    		
    		<select id="selectLoginMember" resultType="com.example.personalproject.dto.MemberDTO">
 	   			SELECT MEMBER_ID, MEMBER_LOGINID, MEMBER_NICKNAME ,MEMBER_ROLE AS memberRole
 	   			FROM MEMBER
 	   			WHERE MEMBER_LOGINID = #{memberLoginId} AND MEMBER_PWD = #{memberPwd}
 	   	</select>
+	   	<!-- 로그인 수행시 session에 저장될 값 -->
 	   	
 	   	
+	   	<!-- MemberMapper.xml -->
+		<select id="selectMemberInfo" resultType="com.example.personalproject.dto.MemberDTO">
+	    SELECT
+	        m.MEMBER_ID                                  AS memberId,
+	        m.MEMBER_LOGINID                             AS memberLoginId,
+	        m.MEMBER_NICKNAME                            AS memberNickname,
+	        m.MEMBER_ROLE                                AS memberRole,
+	        TO_CHAR(m.MEMBER_JOINDATE, 'YYYY-MM-DD')     AS memberJoinDate,
+	        TO_CHAR(m.BLOCKED_UNTIL, 'YYYY-MM-DD HH24:MI') AS blockedUntil,
+	        (SELECT COUNT(*) FROM BOARD b WHERE b.MEMBER_ID = m.MEMBER_ID)         AS boardCount,
+	        (SELECT COUNT(*) FROM BOARD_COMMENT c WHERE c.MEMBER_ID = m.MEMBER_ID) AS commentCount
+	    FROM MEMBER m
+	    WHERE m.MEMBER_ID = #{memberId}
+	</select>
+		<!-- 모달창 출력용 SQL -->
+		
+		
+		<select id="selectMemberRoleById" resultType="com.example.personalproject.dto.MemberDTO">
+		    SELECT
+		        MEMBER_ID   AS memberId,
+		        MEMBER_ROLE AS memberRole
+		    FROM MEMBER
+		    WHERE MEMBER_ID = #{memberId}
+		</select>
+		<!-- 가벼운 유저 역할 가져오기 : 어드민 서비스에서 사용할것 -->
+		
    	
    	</mapper>

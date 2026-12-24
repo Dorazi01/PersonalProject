@@ -69,5 +69,25 @@
 	    WHERE l.LOG_ID = #{logId}
 	</select>
 	<!-- 처리된 로그의 어드민 닉네임을 가져오기 위함 -->
+	
+	
+	<update id="updateBlockedUntil">
+		    UPDATE MEMBER
+		    SET BLOCKED_UNTIL = CASE
+		            WHEN #{days} IS NULL THEN NULL
+		            ELSE SYSDATE + #{days}
+		        END
+		    WHERE MEMBER_ID = #{memberId}
+		</update>
+	<!-- 유저 타임아웃 적용, 취소시 Null, 있으면 현재시간 + 지정일까지 -->
+	
+	
+	
+	<update id="updateMemberRole">
+	    UPDATE MEMBER
+	    SET MEMBER_ROLE = #{role}
+	    WHERE MEMBER_ID = #{memberId}
+	</update>
+	<!-- 멤버 권한 변경 / 유저<->어드민 -->
 
 </mapper>
