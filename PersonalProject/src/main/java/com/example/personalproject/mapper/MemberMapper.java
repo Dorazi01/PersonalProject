@@ -18,7 +18,9 @@ public interface MemberMapper {
 	// 유저 정보 모달창에 띄울 사람 가져오기
 
 	MemberDTO selectMemberRoleById(@Param("memberId") int memberId);
-
+	//멤버 역할 가져오기
 	
+	String selectBlockedUntil(@Param("memberId") int memberId);
+	//타임아웃 날짜 가져오기
 
 }

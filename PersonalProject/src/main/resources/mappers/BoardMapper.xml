@@ -136,6 +136,7 @@
 	        b.BOARD_CONTENT     AS boardContent,
 	        b.BOARD_HIT         AS boardHit,
 	        TO_CHAR(b.BOARD_DATE, 'YYYY-MM-DD') AS boardDate,
+	        m.MEMBER_ID 		AS memberId,
 	        m.MEMBER_NICKNAME   AS memberNickname,
 	        (SELECT COUNT(*) FROM BOARD_RECS r
 	         WHERE r.BOARD_ID = b.BOARD_ID AND r.RECS_TYPE = '추천')  AS boardRecs,

@@ -8,6 +8,7 @@ import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import com.example.personalproject.interceptor.AdminInterceptor;
+import com.example.personalproject.interceptor.WriteBlockInterceptor;
 
 // @Congiguration 어노테이션은 스프링의 설정 파일임을 명시하고, 실행하자마자 바로 생성됨
 @Configuration
@@ -19,6 +20,9 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Autowired
     private AdminInterceptor adminInterceptor;
+    
+    @Autowired
+    private WriteBlockInterceptor writeBlockInterceptor;
     
     
     //게시글에 첨부된 이미지나 다운로드 할 파일을 불러올때 사용함
@@ -34,5 +38,12 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(adminInterceptor)
                 .addPathPatterns("/api/admin/**");
+        
+        registry.addInterceptor(writeBlockInterceptor)
+        .addPathPatterns("/api/board", "/api/board/*/comments");
     }
+    
+    
+    
+    
 }

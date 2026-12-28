@@ -47,5 +47,13 @@
 		</select>
 		<!-- 가벼운 유저 역할 가져오기 : 어드민 서비스에서 사용할것 -->
 		
+		
+		<select id="selectBlockedUntil" resultType="string">
+		    SELECT TO_CHAR(BLOCKED_UNTIL, 'YYYY-MM-DD HH24:MI')
+		    FROM MEMBER
+		    WHERE MEMBER_ID = #{memberId}
+		      AND BLOCKED_UNTIL > SYSDATE
+		</select>
+		<!--차단 일자가 지났는지 확인-->
    	
    	</mapper>

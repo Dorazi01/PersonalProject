@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import "../css/BoardList.css";
+import MemberInfoModal from "./MemberInfoModal";
 
 const PAGE_BLOCK = 5;   // 한 번에 보여줄 페이지 번호 개수
 
@@ -16,6 +17,9 @@ function BoardList({ loginUser, onRequireLogin }) {
     const [totalPages, setTotalPages] = useState(1);
     const [categories, setCategories] = useState([]);   // 카테고리 목록 (칩 버튼용)
     const [appliedCategoryId, setAppliedCategoryId] = useState(0);  // 0이면 전체
+
+    const [memberModalId, setMemberModalId] = useState(null);
+    //멤버 모달
 
     // 카테고리 목록 불러오기
     useEffect(() => {
@@ -148,7 +152,7 @@ function BoardList({ loginUser, onRequireLogin }) {
                                         <td>
                                             <Link className="post-title" to={`/board/${b.boardId}`}>{b.boardTitle}</Link>
                                         </td>
-                                        <td>{b.memberNickname}</td>
+                                        <td><button type="button" className="nickname-btn" onClick={() => setMemberModalId(b.memberId)}>{b.memberNickname}</button></td>
                                         <td>{b.boardDate}</td>
                                         <td>{b.boardHit}</td>
                                         <td className="likes-count">{b.boardRecs}</td>
@@ -205,7 +209,15 @@ function BoardList({ loginUser, onRequireLogin }) {
                         />
                         <button className="btn btn-primary" onClick={handleSearch}>🔍 검색</button>
                     </div>
+                    
                 </div>
+                    {memberModalId && (
+                    <MemberInfoModal
+                        memberId={memberModalId}
+                        loginUser={loginUser}
+                        onClose={() => setMemberModalId(null)}
+                    />
+                )}
             </main>
         </div>
     );

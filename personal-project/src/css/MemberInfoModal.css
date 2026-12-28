@@ -1,0 +1,34 @@
+.member-info-modal {
+    max-width: 420px;
+    width: 100%;
+}
+
+.member-info p {
+    margin: 8px 0;
+    font-size: 14px;
+}
+
+.member-info strong {
+    display: inline-block;
+    width: 80px;
+    color: #667085;
+}
+
+.member-admin-area {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #eaecf0;
+}
+
+.member-reason {
+    width: 100%;
+    min-height: 60px;
+    margin: 8px 0;
+    box-sizing: border-box;
+}
+
+.member-timeout-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}

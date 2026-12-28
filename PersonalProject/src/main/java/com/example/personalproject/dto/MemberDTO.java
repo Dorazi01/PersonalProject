@@ -11,5 +11,8 @@ public class MemberDTO {
 	private String memberJoinDate;
 	private String memberRole;
 	private String blockedUntil;
+	
+	int boardCount;          // 작성 글 수 (서브쿼리)
+    int commentCount;        // 작성 댓글 수 (서브쿼리)
 
 }

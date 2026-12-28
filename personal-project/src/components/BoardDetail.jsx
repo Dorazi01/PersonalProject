@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import "../css/BoardDetail.css";
+import MemberInfoModal from "./MemberInfoModal";
 
 
 function BoardDetail({ loginUser, onRequireLogin }) {
@@ -17,6 +18,8 @@ function BoardDetail({ loginUser, onRequireLogin }) {
     const [replyTo, setReplyTo] = useState(null);     // 답글 대상 최상위 댓글 번호
     const [replyText, setReplyText] = useState("");
     const [commentError, setCommentError] = useState("");
+
+    const [memberModalId, setMemberModalId] = useState(null);   // 회원 정보 모달 대상 회원 번호
 
     const loadBoard = () => {
         fetch(`/api/board/${boardId}`)
@@ -193,7 +196,13 @@ function BoardDetail({ loginUser, onRequireLogin }) {
                         <span className="category-badge">[{board.categoryName}]</span>
                         <h1 className="post-header__title">{board.boardTitle}</h1>
                         <div className="post-meta">
-                            <span className="post-meta__author">{board.memberNickname}</span>
+                            <button
+                                type="button"
+                                className="nickname-btn"
+                                onClick={() => setMemberModalId(board.memberId)}
+                            >
+                                {board.memberNickname}
+                            </button>
                             <span className="post-meta__sep"></span>
                             <span>{board.boardDate}</span>
                             <span className="post-meta__sep"></span>
@@ -267,10 +276,17 @@ function BoardDetail({ loginUser, onRequireLogin }) {
                                         </div>
                                         <div className="comment-item__body">
                                             <div className="comment-item__meta">
-                                                <span className="comment-item__author">
-                                                    {c.isDeleted === "Y" ? "삭제된 댓글" : c.memberNickname}
-                                                    
-                                                </span>
+                                                {c.isDeleted === "Y" ? (
+                                                    <span className="comment-item__author">삭제된 댓글</span>
+                                                ) : (
+                                                    <button
+                                                        type="button"
+                                                        className="nickname-btn"
+                                                        onClick={() => setMemberModalId(c.memberId)}
+                                                    >
+                                                        {c.memberNickname}
+                                                    </button>
+                                                )}
                                                 <span>{c.commentDate}</span>
                                                 {c.isDeleted === "N" && loginUser && (
                                                     <button
@@ -288,7 +304,7 @@ function BoardDetail({ loginUser, onRequireLogin }) {
                                                 // 삭제되지 않았으며 / 작성자와 현재 로그인한 유저가 같을때만
                                                     <button
                                                         className="comment-item__reply-btn"
-                                                        onClick={() => handleDeleteComment(c.commentId)}
+                                                        onClick={() => handleDeleteComment(c.commentId, c.memberId)}
                                                     >
                                                         삭제
                                                     </button>
@@ -338,15 +354,23 @@ function BoardDetail({ loginUser, onRequireLogin }) {
                                             </div>
                                             <div className="comment-item__body">
                                                 <div className="comment-item__meta">
-                                                    <span className="comment-item__author">
-                                                        {r.isDeleted === "Y" ? "삭제된 댓글" : r.memberNickname}
-                                                    </span>
+                                                    {r.isDeleted === "Y" ? (
+                                                        <span className="comment-item__author">삭제된 댓글</span>
+                                                    ) : (
+                                                        <button
+                                                            type="button"
+                                                            className="nickname-btn"
+                                                            onClick={() => setMemberModalId(r.memberId)}
+                                                        >
+                                                            {r.memberNickname}
+                                                        </button>
+                                                    )}
                                                     <span>{r.commentDate}</span>
                                                     {r.isDeleted === "N" && loginUser &&
                                                         (r.memberId === loginUser.memberId || loginUser.memberRole === "ADMIN") && (
                                                         <button
                                                             className="comment-item__reply-btn"
-                                                            onClick={() => handleDeleteComment(r.commentId)}
+                                                            onClick={() => handleDeleteComment(r.commentId, r.memberId)}
                                                         >
                                                             삭제
                                                         </button>
@@ -366,6 +390,15 @@ function BoardDetail({ loginUser, onRequireLogin }) {
                         {/* 댓글 폼 끝나는 구간 */}
                     </section>
                 </div>
+
+                {/* 닉네임 클릭 시 열리는 회원 정보 모달 (게시글 작성자 / 댓글 작성자 공용) */}
+                {memberModalId && (
+                    <MemberInfoModal
+                        memberId={memberModalId}
+                        loginUser={loginUser}
+                        onClose={() => setMemberModalId(null)}
+                    />
+                )}
             </main>
         </div>
     );
