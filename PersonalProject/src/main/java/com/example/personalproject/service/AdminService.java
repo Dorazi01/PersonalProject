@@ -1,5 +1,7 @@
 package com.example.personalproject.service;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -159,7 +161,27 @@ public class AdminService {
                 targetId, null, target.getMemberRole() + " → " + role);
     }
   	
-  	
+    public List<MemberDTO> getWithdrawRequests(int page, int size) {
+        if (page < 1) page = 1;
+        if (size < 1) size = 10;
+        return adminMapper.selectWithdrawRequests((page - 1) * size, size);
+    }
+
+    @Transactional
+    public void approveWithdraw(int targetId, MemberDTO requester) {
+        if (targetId == requester.getMemberId()) {
+            throw new IllegalArgumentException("자기 자신의 탈퇴는 승인할 수 없습니다.");
+        }
+        // 1) 이력 저장 (개인 정보가 지워지기 전에 먼저)
+        if (adminMapper.insertWithdrawHistory(targetId) == 0) {
+            throw new IllegalArgumentException("탈퇴 요청 상태가 아니거나 존재하지 않는 회원입니다.");
+        }
+        // 2) 개인 정보 제거
+        adminMapper.approveWithdraw(targetId);
+        // 3) 운영 로그
+        adminMapper.insertAdminLog(requester.getMemberId(), "MEMBER_WITHDRAW_APPROVE", "MEMBER",
+                targetId, null, "탈퇴 승인, 개인 정보 삭제 (이력 60일 보관)");
+    }
   	
   	
   	

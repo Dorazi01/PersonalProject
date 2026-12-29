@@ -183,4 +183,23 @@ public class AdminController {
         }
     }
     
+    
+    @GetMapping("/members/withdraw-requests")
+    public ResponseEntity<?> withdrawRequests(
+            @RequestParam(value = "page", defaultValue = "1") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
+        return ResponseEntity.ok(adminService.getWithdrawRequests(page, size));
+    }
+
+    @PostMapping("/members/{memberId}/withdraw-approve")
+    public ResponseEntity<?> approveWithdraw(@PathVariable("memberId") int memberId, HttpSession session) {
+        MemberDTO loginUser = (MemberDTO) session.getAttribute("loginUser");
+        try {
+            adminService.approveWithdraw(memberId, loginUser);
+            return ResponseEntity.ok("success");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+    
 }

@@ -89,5 +89,62 @@
 	    WHERE MEMBER_ID = #{memberId}
 	</update>
 	<!-- 멤버 권한 변경 / 유저<->어드민 -->
+	
+	
+	
+	<select id="selectWithdrawRequests" resultType="com.example.personalproject.dto.MemberDTO">
+	    SELECT
+	        MEMBER_ID       AS memberId,
+	        MEMBER_LOGINID  AS memberLoginId,
+	        MEMBER_NICKNAME AS memberNickname,
+	        MEMBER_ROLE     AS memberRole,
+	        TO_CHAR(MEMBER_JOINDATE, 'YYYY-MM-DD') AS memberJoinDate
+	    FROM MEMBER
+	    WHERE WITHDRAW_STATUS = 'Y'
+	    ORDER BY MEMBER_ID
+	    OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+	</select>
+	
+	<select id="countWithdrawRequests" resultType="int">
+	    SELECT COUNT(*) FROM MEMBER WHERE WITHDRAW_STATUS = 'Y'
+	</select>
+	
+	<!-- 개인 정보 제거: MEMBER_ID만 남기고 나머지를 비움 -->
+	<update id="approveWithdraw">
+	    UPDATE MEMBER
+	    SET MEMBER_LOGINID  = NULL,
+	        MEMBER_PWD      = NULL,
+	        MEMBER_NICKNAME = '탈퇴한 회원',
+	        MEMBER_ROLE     = 'USER',
+	        MEMBER_JOINDATE = NULL,
+	        BLOCKED_UNTIL   = NULL,
+	        WITHDRAW_STATUS = 'N'
+	    WHERE MEMBER_ID = #{memberId}
+	      AND WITHDRAW_STATUS = 'Y'
+	</update>
+	
+	
+	<insert id="insertWithdrawHistory">
+	    INSERT INTO MEMBER_WITHDRAW_HISTORY (
+	        HISTORY_ID, MEMBER_ID, MEMBER_LOGINID, MEMBER_NICKNAME,
+	        MEMBER_JOINDATE, WITHDRAW_DATE, PURGE_DATE
+	    )
+	    SELECT
+	        SEQ_MEMBER_WITHDRAW_HISTORY.NEXTVAL,
+	        MEMBER_ID,
+	        MEMBER_LOGINID,
+	        MEMBER_NICKNAME,
+	        MEMBER_JOINDATE,
+	        SYSDATE,
+	        SYSDATE + 60
+	    FROM MEMBER
+	    WHERE MEMBER_ID = #{memberId}
+	      AND WITHDRAW_STATUS = 'Y'
+	</insert>
+	<!-- 탈퇴 승인 이력 삽입 -->
+   	
+   	
+   	
+   	
 
 </mapper>

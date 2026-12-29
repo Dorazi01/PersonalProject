@@ -13,12 +13,25 @@
    		</insert>
    		<!-- 회원가입용 insert SQL -->
    		
+   		<select id="countMemberByLoginId" resultType="int">
+		    SELECT COUNT(*)
+		    FROM MEMBER
+		    WHERE MEMBER_LOGINID = #{memberLoginId}
+		</select>
+		<!-- 12/28 : 아이디 중복 막는 기능 만들어야함 -->
+   		
    		<select id="selectLoginMember" resultType="com.example.personalproject.dto.MemberDTO">
-	   			SELECT MEMBER_ID, MEMBER_LOGINID, MEMBER_NICKNAME ,MEMBER_ROLE AS memberRole
-	   			FROM MEMBER
-	   			WHERE MEMBER_LOGINID = #{memberLoginId} AND MEMBER_PWD = #{memberPwd}
-	   	</select>
+		    SELECT MEMBER_ID        AS memberId,
+		           MEMBER_LOGINID   AS memberLoginId,
+		           MEMBER_NICKNAME  AS memberNickname,
+		           MEMBER_ROLE      AS memberRole
+		    FROM MEMBER
+		    WHERE MEMBER_LOGINID = #{memberLoginId}
+		      AND MEMBER_PWD = #{memberPwd}
+		      AND WITHDRAW_STATUS = 'N'
+		</select>
 	   	<!-- 로그인 수행시 session에 저장될 값 -->
+	   	<!-- 추가 : 탈퇴된 회원인지 확인하는 조건 추가 -->
 	   	
 	   	
 	   	<!-- MemberMapper.xml -->
@@ -39,11 +52,10 @@
 		
 		
 		<select id="selectMemberRoleById" resultType="com.example.personalproject.dto.MemberDTO">
-		    SELECT
-		        MEMBER_ID   AS memberId,
-		        MEMBER_ROLE AS memberRole
+		    SELECT MEMBER_ID AS memberId, MEMBER_ROLE AS memberRole
 		    FROM MEMBER
 		    WHERE MEMBER_ID = #{memberId}
+		      AND WITHDRAW_STATUS = 'N'
 		</select>
 		<!-- 가벼운 유저 역할 가져오기 : 어드민 서비스에서 사용할것 -->
 		
@@ -55,5 +67,45 @@
 		      AND BLOCKED_UNTIL > SYSDATE
 		</select>
 		<!--차단 일자가 지났는지 확인-->
-   	
+		
+		
+		<update id="updateWithdrawRequest">
+		    UPDATE MEMBER
+		    SET WITHDRAW_STATUS = 'Y'
+		    WHERE MEMBER_ID = #{memberId}
+		      AND WITHDRAW_STATUS = 'N'
+		</update>
+		<!-- 회원 탈퇴 요청 승인 -->
+		
+		
+		<select id="selectMemberPwdCheck" resultType="com.example.personalproject.dto.MemberDTO">
+		    SELECT MEMBER_ID AS memberId
+		    FROM MEMBER
+		    WHERE MEMBER_ID = #{memberId}
+		      AND MEMBER_PWD = #{pwd}
+		      AND WITHDRAW_STATUS = 'N'
+		</select>
+		
+		
+		<update id="updateNickname">
+	    UPDATE MEMBER
+	    SET MEMBER_NICKNAME = #{nickname}
+	    WHERE MEMBER_ID = #{memberId}
+	      AND WITHDRAW_STATUS = 'N'
+	</update>
+	
+	<update id="updatePassword">
+	    UPDATE MEMBER
+	    SET MEMBER_PWD = #{pwd}
+	    WHERE MEMBER_ID = #{memberId}
+	      AND WITHDRAW_STATUS = 'N'
+	</update>
+	
+	
+	
+	
+	
+	
+	
+	
    	</mapper>

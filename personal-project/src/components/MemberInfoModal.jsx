@@ -64,7 +64,36 @@ function MemberInfoModal({ memberId, loginUser, onClose }) {
         }
     };
 
+    // 역할 변경 (승급/강등)
+    const changeRole = async (role) => {
+        setErrorMsg("");
+        const label = role === "ADMIN" ? "운영자로 승급" : "일반 회원으로 강등";
+        if (!window.confirm(`이 회원을 ${label}하시겠습니까?`)) return;
+
+        try {
+            setSubmitting(true);
+            const res = await fetch(`/api/admin/members/${memberId}/role`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ role }),
+            });
+            if (!res.ok) {
+                setErrorMsg(await res.text());
+                return;
+            }
+            loadMember();
+        } catch (err) {
+            console.error(err);
+            setErrorMsg("서버와 통신할 수 없습니다.");
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
     if (!member && !errorMsg) return null;
+
+    // 자기 자신은 역할 변경 버튼을 숨김 (서버에서도 400으로 막음)
+    const isSelf = loginUser?.memberId === member?.memberId;
 
     return (
         <div className="modal-backdrop" onClick={onClose}>
@@ -120,6 +149,31 @@ function MemberInfoModal({ memberId, loginUser, onClose }) {
                                         해제
                                     </button>
                                 </div>
+
+                                {/* 역할 변경: 본인이 아닐 때만 표시 */}
+                                {!isSelf && (
+                                    <div className="member-timeout-buttons">
+                                        {member.memberRole === "USER" ? (
+                                            <button
+                                                type="button"
+                                                className="btn"
+                                                disabled={submitting}
+                                                onClick={() => changeRole("ADMIN")}
+                                            >
+                                                운영자로 승급
+                                            </button>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                className="btn"
+                                                disabled={submitting}
+                                                onClick={() => changeRole("USER")}
+                                            >
+                                                일반 회원으로 강등
+                                            </button>
+                                        )}
+                                    </div>
+                                )}
                             </div>
                         )}
                     </>

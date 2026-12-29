@@ -1,16 +1,18 @@
 package com.example.personalproject.controller;
 
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.personalproject.dto.LoginUserDTO;
 import com.example.personalproject.dto.MemberDTO;
 import com.example.personalproject.service.MemberService;
 
@@ -24,9 +26,13 @@ public class MemberController {
     private MemberService memberService;
 
     @PostMapping("/join")
-    public ResponseEntity<String> join(@RequestBody MemberDTO dto) {
-        memberService.join(dto);
-        return ResponseEntity.ok("success");
+    public ResponseEntity<?> join(@RequestBody MemberDTO memberDTO) {
+        try {
+            memberService.join(memberDTO);
+            return ResponseEntity.ok("success");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
     
 
@@ -72,6 +78,66 @@ public class MemberController {
             return ResponseEntity.ok(m);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
+        }
+    }
+    
+    
+    // 삭제 요청
+    @PostMapping("/withdraw")
+    public ResponseEntity<?> requestWithdraw(@RequestBody Map<String, String> body, HttpSession session) {
+        MemberDTO loginUser = (MemberDTO) session.getAttribute("loginUser");
+        if (loginUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+        }
+        // 삭제 시도
+        try {
+            memberService.requestWithdraw(loginUser.getMemberId(), body.get("currentPwd"));
+            //세션 로그아웃
+            session.invalidate();
+            return ResponseEntity.ok("success");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+    
+ // 마이페이지 조회
+    @GetMapping("/mypage")
+    public ResponseEntity<?> mypage(HttpSession session) {
+        MemberDTO loginUser = (MemberDTO) session.getAttribute("loginUser");
+        if (loginUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+        }
+        return ResponseEntity.ok(memberService.getMyPage(loginUser.getMemberId()));
+    }
+
+    // 닉네임 수정 (세션 갱신 포함)
+    @PutMapping("/mypage/nickname")
+    public ResponseEntity<?> updateNickname(@RequestBody Map<String, String> body, HttpSession session) {
+        MemberDTO loginUser = (MemberDTO) session.getAttribute("loginUser");
+        if (loginUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+        }
+        try {
+            memberService.updateNickname(loginUser.getMemberId(), body.get("nickname"));
+            loginUser.setMemberNickname(body.get("nickname").trim());
+            return ResponseEntity.ok("success");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    // 비밀번호 변경
+    @PutMapping("/mypage/password")
+    public ResponseEntity<?> updatePassword(@RequestBody Map<String, String> body, HttpSession session) {
+        MemberDTO loginUser = (MemberDTO) session.getAttribute("loginUser");
+        if (loginUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+        }
+        try {
+            memberService.updatePassword(loginUser.getMemberId(), body.get("currentPwd"), body.get("newPwd"));
+            return ResponseEntity.ok("success");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
     

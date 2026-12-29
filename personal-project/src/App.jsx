@@ -9,6 +9,9 @@ import BoardWrite from './components/BoardWrite'
 import AdminDeletedList from './components/AdminDeletedList'
 import AdminDeletedCommentList from './components/AdminDeletedCommentList'
 import CategoryManageModal from './components/CategoryManageModal'
+import MyPage from './components/MyPage'
+import AdminWithdrawList from './components/AdminWithdrawList'
+
 
 
 
@@ -50,6 +53,7 @@ function App() {
                 <>
                     <li><Link to="/admin/boards/deleted">글 관리</Link></li>
                     <li><Link to="/admin/comments/deleted">댓글 관리</Link></li>
+                    <li><Link to="/admin/members/withdraw">회원 관리</Link></li>
                     <li><button type="button" className="btn btn-ghost" onClick={() => setIsCategoryOpen(true)}>카테고리 관리</button></li>
                 </>
             )}
@@ -67,8 +71,9 @@ function App() {
                 
             ) : (
                 <div>
-                  <span>{loginUser.memberNickname}님, 환영합니다.</span>
-                  <button className="btn btn-ghost" onClick={handleLogout}>로그아웃</button>
+                    <span>{loginUser.memberNickname}님, 환영합니다.</span>
+                    <Link to="/mypage" className="btn btn-ghost">마이페이지</Link>
+                    <button className="btn btn-ghost" onClick={handleLogout}>로그아웃</button>
                 </div>
             )}
             
@@ -88,6 +93,8 @@ function App() {
         <Route path="/admin/boards/deleted" element={<AdminDeletedList />} />
         <Route path="/admin/comments/deleted" element={<AdminDeletedCommentList />} />
         <Route path="/write" element={<BoardWrite/>} />
+        <Route path="/mypage" element={<MyPage loginUser={loginUser} setLoginUser={setLoginUser} />} />
+        <Route path="/admin/members/withdraw" element={<AdminWithdrawList loginUser={loginUser} />} />
       </Routes>
 
       {isLoginOpen && (

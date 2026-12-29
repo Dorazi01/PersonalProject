@@ -35,4 +35,22 @@ public interface AdminMapper {
     int updateMemberRole(@Param("memberId") int memberId, @Param("role") String role);
     
     
+    List<MemberDTO> selectWithdrawRequests(@Param("offset") int offset, @Param("size") int size);
+	// 회원 요청 페이지네이션
+
+	int countWithdrawRequests();
+	// 전체 회원 요청 조회 수
+	
+	int approveWithdraw(@Param("memberId") int memberId);
+	// 탈퇴 요청 승인처리
+	
+	
+	
+	int insertWithdrawHistory(@Param("memberId") int memberId);
+	// 탈퇴 요청 승인시 탈퇴하는 회원의 정보 이력 임시 저장
+	
+	
+	
+	
+	
 }
