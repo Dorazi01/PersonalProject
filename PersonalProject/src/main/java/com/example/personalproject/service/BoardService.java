@@ -137,6 +137,30 @@ public class BoardService {
 	
 	
 	
+	//게시글 수정 기능
+	@Transactional
+	public void updateBoard(int boardId, MemberDTO requester, String title, String content, int categoryId) {
+		// 예외처리
+	    if (title == null || title.isBlank()) throw new IllegalArgumentException("제목을 입력해 주세요.");
+	    if (content == null || content.isBlank()) throw new IllegalArgumentException("내용을 입력해 주세요.");
+	    if (categoryId <= 0) throw new IllegalArgumentException("카테고리를 선택해 주세요.");
+	    
+	    
+	    // 수정할 게시글 원글의 예외처리
+	    // 수정할 원본 글 가져옴
+	    BoardDTO target = boardMapper.selectBoardForEdit(boardId);
+	    if (target == null) throw new IllegalArgumentException("존재하지 않는 게시글입니다.");
+	    if ("Y".equals(target.getIsDeleted())) throw new IllegalArgumentException("삭제된 게시글은 수정할 수 없습니다.");
+	    if (target.getMemberId() != requester.getMemberId()) throw new SecurityException("수정 권한이 없습니다.");
+	    
+	    //수정 처리
+	    BoardDTO board = new BoardDTO();
+	    board.setBoardId(boardId);
+	    board.setBoardTitle(title.trim());
+	    board.setBoardContent(content);
+	    board.setCategoryId(categoryId);
+	    boardMapper.updateBoard(board);
+	}
 	
 	
 }

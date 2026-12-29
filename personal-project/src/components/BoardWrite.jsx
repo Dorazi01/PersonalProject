@@ -1,9 +1,14 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import "../css/BoardList.css";
 import "../css/BoardWrite.css";
 
 const MAX_IMAGES = 10;
+
+
+// 추가 : BoardWrite를 수정 폼으로도 사용할 수 있게 제작함
+// 방법 : userParams를 사용해 동작을 다르게 하게끔 제작
+// 추가된 위치 : userEffect, handleSubmit에 조건을 통해 확인
 
 function BoardWrite() {
     //useState 변수 생성
@@ -15,6 +20,11 @@ function BoardWrite() {
     const [submitting, setSubmitting] = useState(false);
     const [errorMsg, setErrorMsg] = useState("");
     const [categories, setCategories] = useState([]);
+    
+    // 현재 Params로 BoardId를 가져온다면
+    const { boardId } = useParams();
+    // 그것의 유무를 통해 글 수정인지 새로 작성인지 확인
+    const isEdit = Boolean(boardId);
 
     //등록된 카테고리 정보 가져오기
     useEffect(() => {
@@ -23,6 +33,19 @@ function BoardWrite() {
             .then((data) => setCategories(Array.isArray(data) ? data : []))
             .catch(console.error);
     }, []);
+
+    // 수정 모드일 때 기존 글 내용 채우기
+    useEffect(() => {
+        if (!isEdit) return;
+        fetch(`/api/board/${boardId}`)
+            .then((res) => res.json())
+            .then((data) => {
+                setTitle(data.boardTitle);
+                setContent(data.boardContent);
+                setCategoryId(String(data.categoryId));
+            })
+            .catch(console.error);
+    }, [boardId]);
 
     // 값이 바뀔때마다 부르는 객체의 files목록을 files에 넣음
     const handleImageChange = (e) => {
@@ -49,6 +72,23 @@ function BoardWrite() {
         if (!categoryId) return setErrorMsg("카테고리를 선택해 주세요.");
         if (!title.trim()) return setErrorMsg("제목을 입력해 주세요.");
         if (!content.trim()) return setErrorMsg("내용을 입력해 주세요.");
+
+
+        //수정 처리 : PutMapping
+         if (isEdit) {
+        const res = await fetch(`/api/board/${boardId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                boardTitle: title,
+                boardContent: content,
+                categoryId: Number(categoryId),
+            }),
+        });
+        if (!res.ok) return setErrorMsg(await res.text());
+        navigate(`/board/${boardId}`);
+        return;
+    }
 
         // FormData() api는 자동으로 id안에 값을 넣어주는 input태그와 같은 역할을 함
         const formData = new FormData();
@@ -178,7 +218,7 @@ function BoardWrite() {
                         </button>
                     {/* 등록중일땐 누르지 못하게 막음 (중복 클릭 방지) */}
                         <button type="submit" className="btn btn-primary" disabled={submitting}>
-                            {submitting ? "등록 중..." : "등록"}
+                            {submitting ? "처리 중..." : isEdit ? "수정" : "등록"}
                         </button>
                     </div>
                 </form>

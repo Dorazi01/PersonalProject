@@ -31,10 +31,14 @@ function AdminWithdrawList({ loginUser }) {
 
     // 탈퇴 승인: 이력 저장 → 개인 정보 제거 → 로그 (서버 트랜잭션)
     const handleApprove = async (member) => {
+
+        //기존 상태 메시지 초기화
         setErrorMsg("");
         setSuccessMsg("");
         if (!window.confirm(`'${member.memberLoginId}' 회원의 탈퇴를 승인하시겠습니까?\n개인 정보는 삭제되고 이력은 60일간 보관됩니다.`)) return;
 
+
+        //탈퇴 승인 호출부
         const res = await fetch(`/api/admin/members/${member.memberId}/withdraw-approve`, {
             method: "POST",
         });

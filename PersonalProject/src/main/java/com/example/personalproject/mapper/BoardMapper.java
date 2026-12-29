@@ -55,5 +55,12 @@ public interface BoardMapper {
 
 	int countDeletedBoards();
 	//삭제된 게시글 갯수 확인용
+	
+	
+	BoardDTO selectBoardForEdit(@Param("boardId") int boardId);
+	// 게시글 수정용 게시글 가져오기
+	
+	int updateBoard(BoardDTO board);
+	// 게시글 수정용
 
 }

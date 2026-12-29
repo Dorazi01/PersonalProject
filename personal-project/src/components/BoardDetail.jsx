@@ -237,6 +237,13 @@ function BoardDetail({ loginUser, onRequireLogin }) {
                             {canDeleteBoard && (
                                 <button className="btn" onClick={handleDeleteBoard}>글 삭제</button>
                             )}
+
+                            {/* 삭제 버튼 옆에 작성자의 경우 수정 버튼이 나오도록 제작 */}
+                            {board.isDeleted === "N" && isOwner && (
+                                <button className="btn" onClick={() => navigate(`/board/${boardId}/edit`)}>
+                                    수정
+                                </button>
+                            )}
                         </div>
                     </div>
 

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -165,4 +166,28 @@ public class BoardController {
 		}
 		
 		
+		//추가 : 글 수정
+		@PutMapping("/{boardId}")
+		public ResponseEntity<?> updateBoard(@PathVariable("boardId") int boardId,
+		                                     @RequestBody Map<String, Object> body,
+		                                     HttpSession session) {
+			//로그인된 유저 정보 가져오기
+		    MemberDTO loginUser = (MemberDTO) session.getAttribute("loginUser");
+		    if (loginUser == null) {
+		        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+		    }
+		    //수정 처리 시도
+		    try {
+		        boardService.updateBoard(boardId, loginUser,
+		                (String) body.get("boardTitle"),
+		                (String) body.get("boardContent"),
+		                ((Number) body.get("categoryId")).intValue());
+		        return ResponseEntity.ok("success");
+		        
+		    } catch (SecurityException e) { //예외 캐치
+		        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+		    } catch (IllegalArgumentException e) {
+		        return ResponseEntity.badRequest().body(e.getMessage());
+		    }
+		}
 }

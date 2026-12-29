@@ -16,6 +16,7 @@ import AdminWithdrawList from './components/AdminWithdrawList'
 
 
 
+
 // App.jsx
 function App() {
   const [loginUser, setLoginUser] = useState(null)
@@ -95,6 +96,7 @@ function App() {
         <Route path="/write" element={<BoardWrite/>} />
         <Route path="/mypage" element={<MyPage loginUser={loginUser} setLoginUser={setLoginUser} />} />
         <Route path="/admin/members/withdraw" element={<AdminWithdrawList loginUser={loginUser} />} />
+        <Route path="/board/:boardId/edit" element={<BoardWrite loginUser={loginUser} />} />
       </Routes>
 
       {isLoginOpen && (

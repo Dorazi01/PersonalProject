@@ -174,29 +174,49 @@
 	<!-- 삭제판단 멤버만 변경함 -->
 	
 	<select id="selectDeletedBoards" resultType="com.example.personalproject.dto.BoardDTO">
-    SELECT
-        b.BOARD_ID          AS boardId,
-        b.BOARD_TITLE       AS boardTitle,
-        b.BOARD_CONTENT     AS boardContent,
-        b.BOARD_HIT         AS boardHit,
-        TO_CHAR(b.BOARD_DATE, 'YYYY-MM-DD') AS boardDate,
-        m.MEMBER_NICKNAME   AS memberNickname,
-        b.IS_DELETED        AS isDeleted
-    FROM BOARD b
-    JOIN MEMBER m ON m.MEMBER_ID = b.MEMBER_ID
-    WHERE b.IS_DELETED = 'Y'
-    ORDER BY b.BOARD_ID DESC
-    OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
-</select>
-	<!-- 페이징 리스트를 위한 OFFSET FETCH NEXT -->
+	    SELECT
+	        b.BOARD_ID          AS boardId,
+	        b.BOARD_TITLE       AS boardTitle,
+	        b.BOARD_CONTENT     AS boardContent,
+	        b.BOARD_HIT         AS boardHit,
+	        TO_CHAR(b.BOARD_DATE, 'YYYY-MM-DD') AS boardDate,
+	        m.MEMBER_NICKNAME   AS memberNickname,
+	        b.IS_DELETED        AS isDeleted
+	    FROM BOARD b
+	    JOIN MEMBER m ON m.MEMBER_ID = b.MEMBER_ID
+	    WHERE b.IS_DELETED = 'Y'
+	    ORDER BY b.BOARD_ID DESC
+	    OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+	</select>
+		<!-- 페이징 리스트를 위한 OFFSET FETCH NEXT -->
 
-<select id="countDeletedBoards" resultType="int">
-    SELECT COUNT(*)
-    FROM BOARD
-    WHERE IS_DELETED = 'Y'
-</select>
-	<!-- 삭제된 게시글 총 갯수 찾기 -->
+	<select id="countDeletedBoards" resultType="int">
+	    SELECT COUNT(*)
+	    FROM BOARD
+	    WHERE IS_DELETED = 'Y'
+	</select>
+		<!-- 삭제된 게시글 총 갯수 찾기 -->
 	
+	
+	<select id="selectBoardForEdit" resultType="com.example.personalproject.dto.BoardDTO">
+	    SELECT
+	        BOARD_ID        AS boardId,
+	        MEMBER_ID       AS memberId,
+	        IS_DELETED      AS isDeleted
+	    FROM BOARD
+	    WHERE BOARD_ID = #{boardId}
+	</select>
+	<!-- 수정할 원본 글의 이름, 작성자, 삭제되었는지 확인 -->
+	
+	<update id="updateBoard" parameterType="com.example.personalproject.dto.BoardDTO">
+	    UPDATE BOARD
+	    SET BOARD_TITLE   = #{boardTitle},
+	        BOARD_CONTENT = #{boardContent},
+	        CATEGORY_ID   = #{categoryId}
+	    WHERE BOARD_ID = #{boardId}
+	      AND IS_DELETED = 'N'
+	</update>
+	<!-- 게시글 수정 처리 -->
 	
 	
    	</mapper>
